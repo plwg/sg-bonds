@@ -68,3 +68,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub turns off a public repo's scheduled workflows after 60 days without activity in it,
+  # which would freeze the MAS data. Re-enabling the workflow on each scheduled run resets that
+  # timer. Its own job, so only this step gets to change workflows.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
