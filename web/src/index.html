@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Track Singapore T-bills, Savings Bonds and SGS bonds: value, yield, cashflows, the next SSB's projected rates and upcoming auction dates. Runs in your browser; your holdings never leave it.">
+<title>SG Bonds</title>
+<link rel="stylesheet" href="app.css">
+<script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="app-bar"><div class="app-bar-in">
+<a class="app-brand" href="#/">SG Bonds</a>
+<span class="app-nav"></span>
+<div class="app-actions"><button type="button" class="app-btn" id="theme-btn" title="Toggle light/dark" aria-label="Toggle colour theme">◐</button></div>
+</div></header>
+<div class="app-layout">
+<aside class="app-side" id="app-side"></aside>
+<div class="app-main"></div>
+</div>
+</body>
+</html>

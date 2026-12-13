@@ -1,0 +1,9 @@
+/* Bits only the standalone site has. */
+.site-foot {
+	max-width: 80ch;
+	margin-block: 2rem 1rem;
+	line-height: 1.5;
+}
+.site-foot p {
+	margin-block: 0.4rem;
+}

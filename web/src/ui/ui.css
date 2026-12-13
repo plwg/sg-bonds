@@ -1,0 +1,548 @@
+/* Base rules for every page (the shell inlines this file after tokens.css). After good-css.com. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+:root {
+	interpolate-size: allow-keywords; /* lets <details> animate to height: auto */
+	scrollbar-gutter: stable; /* folding a section doesn't shift the page sideways */
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent; /* the :active states below replace it */
+}
+body {
+	min-height: 100svh;
+}
+h1,
+h2,
+h3,
+h4 {
+	text-wrap: balance;
+}
+input,
+textarea,
+select {
+	font-size: max(16px, 1rem); /* no zoom on focus in iOS */
+}
+button,
+a,
+[role="button"] {
+	touch-action: manipulation;
+}
+button,
+[role="button"] {
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* Page navigations crossfade. */
+@view-transition {
+	navigation: auto;
+}
+html {
+	/* Jumps to a section land below the sticky bar. */
+	scroll-padding-block-start: calc(var(--app-bar-h) + 16px);
+	/* No rubber-band bounce moving the sticky bar on desktop; touch keeps pull-to-refresh. */
+	overscroll-behavior-y: none;
+}
+@media (any-pointer: coarse) {
+	html {
+		overscroll-behavior-y: auto;
+	}
+}
+/* The page doesn't scroll behind an open modal dialog. */
+html:has(dialog:modal) {
+	overflow: hidden;
+}
+/* One focus ring for anything without its own. */
+:focus-visible {
+	outline: max(2px, 0.08em) solid currentColor;
+	outline-offset: 0.25em;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth; /* sidebar jumps glide to the section */
+	}
+}
+
+/* A sideways scroller fades an edge only while there's more to scroll that way. To use it, give the scroller
+   `animation: hx-scroll-edges linear; animation-timeline: scroll(self inline);` and the mask-image below. */
+@property --fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@property --fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@keyframes hx-scroll-edges {
+	from {
+		--fade-start: 0px;
+		--fade-end: 1.5rem;
+	}
+	10%,
+	90% {
+		--fade-start: 1.5rem;
+		--fade-end: 1.5rem;
+	}
+	to {
+		--fade-start: 1.5rem;
+		--fade-end: 0px;
+	}
+}
+.app-nav,
+.side-nav ul {
+	animation: hx-scroll-edges linear;
+	animation-timeline: scroll(self inline);
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		black var(--fade-start),
+		black calc(100% - var(--fade-end)),
+		transparent
+	);
+}
+
+/* Dialog components, styled with tokens.css. */
+.fb button {
+	font: inherit;
+	color: var(--color-fg);
+	background: var(--color-panel);
+	border: 1px solid var(--cds-border);
+	border-radius: var(--cds-radius);
+	padding: 2px 10px;
+	cursor: pointer;
+}
+.fb {
+	width: min(36rem, calc(100vw - 32px));
+	max-height: calc(100dvh - 32px);
+	padding: var(--cds-pad-lg);
+	background: var(--color-panel);
+	color: var(--color-fg);
+	border: 1px solid var(--cds-border);
+	border-radius: var(--cds-radius);
+	box-shadow: var(--cds-shadow-popover);
+}
+.fb::backdrop {
+	background: oklch(0% 0 none / 0.35);
+}
+/* The dialog and its backdrop fade in and out (and rise a little, motion allowing). */
+.fb {
+	opacity: 0;
+	transition:
+		opacity 0.2s var(--ease-out),
+		translate 0.2s var(--ease-out),
+		display 0.2s allow-discrete,
+		overlay 0.2s allow-discrete;
+}
+.fb::backdrop {
+	opacity: 0;
+	transition:
+		opacity 0.2s var(--ease-out),
+		display 0.2s allow-discrete,
+		overlay 0.2s allow-discrete;
+}
+.fb[open],
+.fb[open]::backdrop {
+	opacity: 1;
+}
+@starting-style {
+	.fb[open],
+	.fb[open]::backdrop {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.fb {
+		translate: 0 0.5rem;
+	}
+	.fb[open] {
+		translate: 0 0;
+	}
+	@starting-style {
+		.fb[open] {
+			translate: 0 0.5rem;
+		}
+	}
+}
+.fb form {
+	display: grid;
+	gap: var(--cds-gap-sm);
+}
+.fb h2 {
+	font-size: var(--cds-font-size-heading);
+	font-weight: var(--cds-font-weight-medium);
+	margin: 0;
+}
+.fb h3 {
+	font-size: var(--cds-font-size-body);
+	font-weight: var(--cds-font-weight-medium);
+	margin-block: var(--cds-gap-md) 0;
+	margin-inline: 0;
+}
+.fb select,
+.fb textarea {
+	font: inherit;
+	color: var(--color-fg);
+	background: var(--color-bg);
+	border: 1px solid var(--cds-border);
+	border-radius: var(--cds-radius);
+	padding: var(--cds-pad-xs) var(--cds-pad-sm);
+}
+.fb textarea {
+	field-sizing: content; /* grows with the note */
+	min-height: 5lh;
+	max-height: 16lh;
+	resize: vertical;
+}
+.fb select,
+.fb textarea {
+	font-size: max(16px, var(--cds-font-size-body)); /* no zoom on iOS */
+}
+.fb-note,
+.fb-status {
+	margin: 0;
+	font-size: var(--cds-font-size-caption);
+	color: var(--color-fg-muted);
+}
+.fb-status:empty {
+	display: none;
+}
+.fb-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--cds-gap-sm);
+}
+.fb-foot .fb-note {
+	margin-inline-end: auto;
+}
+.fb .fb-primary {
+	background: var(--color-fg);
+	color: var(--color-panel);
+	border-color: var(--color-fg);
+}
+.fb-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--cds-gap-sm);
+}
+.fb-item {
+	padding: var(--cds-pad-sm) var(--cds-pad-md);
+	border: 1px solid var(--color-border-line);
+	border-radius: var(--cds-radius);
+}
+.fb-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--cds-gap-sm);
+	font-size: var(--cds-font-size-caption);
+	color: var(--color-fg-muted);
+}
+.fb-meta button {
+	margin-inline-start: auto;
+	padding: 0 8px;
+}
+.fb-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--color-fg);
+}
+.fb-badge::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--color-warn);
+}
+.fb-badge.fb-done::before {
+	background: var(--color-ok);
+}
+.fb-badge.fb-declined::before {
+	background: var(--cds-chart-muted);
+}
+.fb-text,
+.fb-reply {
+	margin-block: 0.4rem 0;
+	margin-inline: 0;
+	white-space: pre-wrap;
+}
+.fb-reply {
+	padding-inline-start: 0.6rem;
+	border-inline-start: 3px solid var(--cds-chart-reference);
+}
+.fb [hidden] {
+	display: none;
+}
+
+/* The page shell (index.html): top bar, sidebar, content. */
+:root {
+	--app-width: 1440px; /* sidebar + gap + 1200px of content */
+	--app-side-w: 184px;
+	--app-bar-h: 47px;
+	/* Side gutters: at least 16px, more where a notch needs it. */
+	--app-gutter-start: max(16px, env(safe-area-inset-left, 0px));
+	--app-gutter-end: max(16px, env(safe-area-inset-right, 0px));
+}
+/* The bar and the layout are content grids (good-css.com): a centred `content` column of at most
+   --app-width between gutters, and `full-width` edge to edge. They shrink without breakpoints. */
+.app-bar,
+.app-layout {
+	display: grid;
+	grid-template-columns:
+		[full-width-start] minmax(var(--app-gutter-start), 1fr)
+		[content-start] min(
+			100% -
+			var(--app-gutter-start) -
+			var(--app-gutter-end),
+			var(--app-width)
+		)
+		[content-end] minmax(var(--app-gutter-end), 1fr) [full-width-end];
+}
+.app-bar > * {
+	grid-column: content;
+}
+.app-bar {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 20;
+	background: var(--color-panel);
+	border-block-end: 1px solid var(--color-border-line);
+	font-family: var(--font-anthropic-sans);
+	font-size: var(--cds-font-size-body);
+	line-height: 1.5;
+	color: var(--color-fg);
+}
+.app-bar-in {
+	/* In the same content column as .app-layout, so the brand lines up with the sidebar. */
+	padding-block: 8px;
+	display: flex;
+	align-items: center;
+	gap: var(--cds-gap-lg) var(--cds-gap-xl);
+}
+.app-brand {
+	font-family: var(--font-anthropic-serif);
+	font-size: 19px;
+	color: var(--color-fg);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.app-nav {
+	display: flex;
+	gap: var(--cds-gap-xs);
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+}
+.app-nav a {
+	padding: 4px 10px;
+	border-radius: var(--cds-radius);
+	color: var(--color-fg-muted);
+	text-decoration: none;
+	white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+	.app-nav a:hover {
+		color: var(--color-fg);
+	}
+}
+.app-nav a[aria-current] {
+	color: var(--color-fg);
+	background: var(--cds-chart-grid);
+}
+.app-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--cds-gap-md);
+	font-size: var(--cds-font-size-caption);
+	color: var(--color-fg-muted);
+	white-space: nowrap;
+}
+.app-actions a {
+	color: inherit;
+}
+.app-btn {
+	position: relative;
+	font: inherit;
+	color: var(--color-fg);
+	background: var(--color-panel);
+	border: 1px solid var(--cds-border);
+	border-radius: var(--cds-radius);
+	padding: 2px 10px;
+	cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+	.app-btn:hover,
+	.fb button:hover {
+		background: var(--cds-chart-grid);
+	}
+	.fb .fb-primary:hover {
+		background: color-mix(in oklch, var(--color-fg), var(--color-panel) 15%);
+	}
+}
+/* Small buttons get a 44px tap target without growing. */
+.app-btn::after {
+	content: "";
+	position: absolute;
+	inset: min(0px, (100% - 44px) / 2);
+}
+/* Press feedback on every input, touch included. */
+.app-btn:active,
+.fb button:active {
+	scale: 0.97;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.app-btn,
+	.fb button {
+		transition: scale var(--dur-press) var(--ease-out);
+	}
+}
+.app-nav a:focus-visible,
+.app-btn:focus-visible,
+.app-brand:focus-visible {
+	outline: 2px solid var(--color-fg);
+	outline-offset: 2px;
+}
+@media (max-width: 720px) {
+	.app-bar-in {
+		flex-wrap: wrap;
+	}
+	.app-actions {
+		margin-inline-start: auto;
+	}
+	.app-note,
+	.app-actions > a {
+		display: none;
+	}
+	.app-nav {
+		order: 3;
+		flex-basis: 100%;
+	}
+}
+
+/* Sidebar and content */
+/* Wide: the content column splits into the sidebar, a gap and the main column. */
+.app-layout {
+	grid-template-columns:
+		[full-width-start] minmax(var(--app-gutter-start), 1fr)
+		[content-start side-start] var(--app-side-w) [side-end] var(--space-app-gap)
+		[main-start] minmax(
+			0,
+			calc(var(--app-width) - var(--app-side-w) - var(--space-app-gap))
+		)
+		[main-end content-end] minmax(var(--app-gutter-end), 1fr) [full-width-end];
+}
+.app-side {
+	grid-column: side;
+}
+.app-main {
+	grid-column: main;
+	min-width: 0;
+	/* Sections respond to the main column's width, not the window's (@container main). */
+	container: main / inline-size;
+}
+.app-side {
+	position: sticky;
+	inset-block-start: var(--app-bar-h);
+	align-self: start;
+	max-height: calc(100dvh - var(--app-bar-h));
+	overflow-y: auto;
+	padding-block: var(--space-page-start);
+	font-family: var(--font-anthropic-sans);
+	font-size: var(--cds-font-size-body);
+	line-height: 1.5;
+}
+.side-title {
+	margin-block: 0 var(--cds-gap-sm);
+	margin-inline: 0;
+	padding-inline-start: 12px;
+	font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	font-size: var(--cds-font-size-caption);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-fg-muted);
+}
+.side-nav ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 2px;
+}
+.side-nav a {
+	display: block;
+	padding: 5px 10px;
+	border-inline-start: 2px solid transparent;
+	border-radius: 0;
+	border-start-end-radius: var(--cds-radius);
+	border-end-end-radius: var(--cds-radius);
+	color: var(--color-fg-muted);
+	text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+	.side-nav a:hover {
+		color: var(--color-fg);
+		background: var(--cds-chart-grid);
+	}
+}
+.side-nav a[aria-current] {
+	color: var(--color-fg);
+	border-inline-start-color: var(--color-fg);
+	background: var(--cds-chart-grid);
+}
+.side-nav a:focus-visible {
+	outline: 2px solid var(--color-fg);
+	outline-offset: -2px;
+}
+/* Narrow screens: the sidebar becomes a row of links under the bar that scrolls sideways. */
+@media (max-width: 900px) {
+	.app-layout {
+		grid-template-columns:
+			[full-width-start] minmax(var(--app-gutter-start), 1fr)
+			[content-start side-start main-start] min(
+				100% -
+				var(--app-gutter-start) -
+				var(--app-gutter-end),
+				var(--app-width)
+			)
+			[content-end side-end main-end] minmax(var(--app-gutter-end), 1fr) [full-width-end];
+	}
+	.app-side {
+		position: static;
+		max-height: none;
+		overflow: visible;
+		padding-block: 12px 0;
+	}
+	.side-title {
+		display: none;
+	}
+	.side-nav ul {
+		display: flex;
+		gap: var(--cds-gap-xs);
+		overflow-x: auto;
+		scrollbar-width: none;
+		box-shadow: inset 0 -1px 0 var(--color-border-line);
+	}
+	.side-nav a {
+		white-space: nowrap;
+		border-inline-start: 0;
+		border-block-end: 2px solid transparent;
+		border-radius: 0;
+		padding: 6px 10px;
+	}
+	.side-nav a:hover,
+	.side-nav a[aria-current] {
+		background: none;
+	}
+	.side-nav a[aria-current] {
+		border-block-end-color: var(--color-fg);
+	}
+}

@@ -1,0 +1,1178 @@
+/* The site's styles. Colours and type come from the tokens (ui/tokens.css), light and
+   dark. These names map the app's styles onto those tokens. */
+:root {
+	--bg: var(--color-bg);
+	--surface: var(--color-panel);
+	--surface-2: var(--cds-chart-grid);
+	--border: var(--color-border-line);
+	--text: var(--color-fg);
+	--text-2: var(--color-fg-muted);
+	--muted: var(--color-fg-muted);
+	/* The primary colour is the text colour; data colours carry the hue. */
+	--accent: var(--color-fg);
+	--accent-ink: var(--color-panel);
+	--danger: var(--color-bad);
+	--grid: var(--cds-chart-grid);
+	--axis: var(--cds-chart-axis);
+	--hover: color-mix(in oklch, var(--color-fg) 5%, transparent);
+	/* Instrument type, in chart order. */
+	--series-tbill: var(--chart-c0);
+	--series-ssb: var(--chart-c1);
+	--series-sgs: var(--chart-c2);
+	/* Funding source (separate dimension); CPF is purple. */
+	--series-cash: var(--chart-c5);
+	--series-srs: var(--chart-c6);
+	--series-cpf_oa: var(--chart-c3);
+	/* Next SSB's yield-by-years-held lines: the new issue, the current issue, your SSBs. */
+	--series-ssb_next: var(--chart-c0);
+	--series-ssb_now: var(--chart-c7);
+	--series-ssb_mine: var(--series-ssb);
+	--radius: var(--cds-radius);
+	--page-end: clamp(
+		2.5rem,
+		1.978rem +
+		2.609vw,
+		4rem
+	); /* 40px to 64px below the page (fluid, see tokens.css) */
+	--shadow: none;
+	--serif: var(--font-anthropic-serif);
+	--mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	font-family: var(--font-anthropic-sans);
+	font-size: var(--cds-font-size-body);
+	line-height: 1.5;
+}
+
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+}
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: var(--cds-font-weight-medium);
+}
+/* Page titles and big figures in serif. */
+h1 {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: var(--cds-font-size-title);
+	text-wrap: balance;
+}
+h2 {
+	font-size: var(--cds-font-size-heading);
+	margin-block-end: 0.75rem;
+}
+h3 {
+	font-size: 0.9rem;
+	margin-block: 1rem 0.5rem;
+	margin-inline: 0;
+}
+a {
+	color: var(--text);
+	text-decoration-color: var(--muted);
+	text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+}
+.muted {
+	color: var(--muted);
+}
+.small {
+	font-size: 0.8rem;
+}
+.num {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.code {
+	font-family: var(--mono);
+	font-size: 0.88em;
+	letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------ layout */
+/* Width and side padding come from the shell's layout (ui/ui.css). */
+main {
+	padding-block: var(--space-page-start) var(--page-end);
+	padding-inline: 0;
+}
+.page-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-block-end: 1.25rem;
+	flex-wrap: wrap;
+}
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-block-end: 1rem;
+}
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 1.1rem 1.2rem;
+	box-shadow: var(--shadow);
+	margin-block-end: 1rem;
+	min-width: 0;
+}
+.grid-2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+	gap: 1rem;
+}
+.grid-2 > .card {
+	margin-block-end: 0;
+}
+.grid-2 {
+	margin-block-end: 1rem;
+}
+.grid2,
+.grid3 {
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+	.grid2,
+	.grid3 {
+		grid-template-columns: 1fr;
+	}
+}
+.inline {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------- tiles */
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+	gap: 0.75rem;
+	margin-block-end: 1rem;
+}
+.tile {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 0.9rem 1rem;
+	box-shadow: var(--shadow);
+}
+.tile-label {
+	color: var(--text-2);
+	font-size: 0.8rem;
+}
+.tile-value {
+	font-family: var(--serif);
+	font-size: var(--text-stat);
+	font-weight: 400;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	margin: 0.2rem 0;
+}
+.tiles.compact .tile-value {
+	font-size: var(--text-stat-sm);
+}
+.tile-sub {
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+.meter {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--surface-2);
+	overflow: hidden;
+	margin-block: 0.4rem 0.35rem;
+	margin-inline: 0;
+}
+.meter span {
+	display: block;
+	height: 100%;
+	background: var(--series-ssb);
+	border-radius: 3px;
+}
+
+/* ------------------------------------------------------------ charts */
+.fill-tbill {
+	fill: var(--series-tbill);
+}
+.fill-ssb {
+	fill: var(--series-ssb);
+}
+.fill-sgs {
+	fill: var(--series-sgs);
+}
+.bg-tbill {
+	background: var(--series-tbill);
+}
+.bg-ssb {
+	background: var(--series-ssb);
+}
+.bg-sgs {
+	background: var(--series-sgs);
+}
+.bg-cash {
+	background: var(--series-cash);
+}
+.bg-srs {
+	background: var(--series-srs);
+}
+.bg-cpf_oa {
+	background: var(--series-cpf_oa);
+}
+.bg-ssb_next {
+	background: var(--series-ssb_next);
+}
+.bg-ssb_now {
+	background: var(--series-ssb_now);
+}
+.bg-ssb_mine {
+	background: var(--series-ssb_mine);
+}
+/* Line chart: one class per series sets the stroke, and the dot fill. */
+path.line {
+	fill: none;
+	stroke-width: 2;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.line.dashed {
+	stroke-dasharray: 5 4;
+}
+.line-ssb_next {
+	stroke: var(--series-ssb_next);
+	fill: var(--series-ssb_next);
+}
+.line-ssb_now {
+	stroke: var(--series-ssb_now);
+	fill: var(--series-ssb_now);
+}
+.line-ssb_mine {
+	stroke: var(--series-ssb_mine);
+	fill: var(--series-ssb_mine);
+}
+.line-band {
+	fill: var(--series-ssb_next);
+	fill-opacity: 0.14;
+	stroke: none;
+}
+.dot {
+	stroke: var(--surface);
+	stroke-width: 1.5;
+}
+.guide {
+	stroke: var(--axis);
+	stroke-width: 1;
+	stroke-dasharray: 2 3;
+	opacity: 0;
+}
+.plot.hovering .guide {
+	opacity: 1;
+}
+.chart {
+	margin: 0;
+}
+.plot {
+	position: relative;
+	width: 100%;
+}
+.plot svg {
+	display: block;
+	overflow: visible;
+}
+.grid {
+	stroke: var(--grid);
+	stroke-width: 1;
+}
+.axis {
+	stroke: var(--axis);
+	stroke-width: 1;
+}
+.tick {
+	fill: var(--muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+.hover-band {
+	fill: transparent;
+}
+.col:hover .hover-band {
+	fill: var(--hover);
+}
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	list-style: none;
+	padding: 0;
+	margin-block: 0 0.6rem;
+	margin-inline: 0;
+	font-size: 0.8rem;
+	color: var(--text-2);
+}
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+.swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	margin-inline-end: 0.4rem;
+	vertical-align: -1px;
+	flex: none;
+}
+.legend .swatch {
+	margin-inline-end: 0;
+}
+.tooltip {
+	position: absolute;
+	pointer-events: none;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 0.5rem 0.65rem;
+	box-shadow: var(--cds-shadow-popover);
+	font-size: 0.8rem;
+	/* Its own width wherever it sits, so placing it doesn't squeeze it. */
+	width: max-content;
+	min-width: 180px;
+	max-width: min(17rem, 100%);
+	opacity: 0;
+	transition: opacity 0.1s;
+	z-index: 2;
+}
+.tooltip.show {
+	opacity: 1;
+}
+.tip-title {
+	font-weight: 600;
+	margin-block-end: 0.3rem;
+}
+.tip-row {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	column-gap: 0.45rem;
+	color: var(--text-2);
+}
+.tip-row + .tip-row {
+	margin-block-start: 0.2rem;
+}
+.tip-row .swatch {
+	margin-inline-end: 0;
+}
+.tip-row .num {
+	color: var(--text);
+	padding-inline-start: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+.tip-note {
+	grid-column: 2 / -1;
+	color: var(--muted);
+	font-size: 0.75rem;
+	line-height: 1.35;
+}
+.tip-row.total {
+	border-block-start: 1px solid var(--border);
+	margin-block-start: 0.25rem;
+	padding-block-start: 0.25rem;
+	font-weight: 600;
+}
+.table-view {
+	margin-block-start: 0.5rem;
+	font-size: 0.8rem;
+}
+.table-view summary {
+	cursor: pointer;
+	color: var(--muted);
+}
+.share-bar {
+	display: flex;
+	gap: 2px;
+	height: 14px;
+	border-radius: 4px;
+	overflow: hidden;
+	margin-block-end: 0.75rem;
+}
+.share-bar.empty {
+	background: var(--surface-2);
+}
+.share-bar span {
+	min-width: 3px;
+}
+.share-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+}
+.share-table td {
+	padding: 0.3rem 0;
+}
+.share-table td + td {
+	padding-inline-start: 0.75rem;
+}
+
+/* ------------------------------------------------------------ tables */
+.table-scroll {
+	overflow-x: auto;
+}
+.card.table-scroll {
+	padding: 0;
+}
+table.data {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+}
+.data th,
+.data td {
+	padding: 0.55rem 0.75rem;
+	text-align: start;
+	border-block-end: 1px solid var(--border);
+	vertical-align: top;
+}
+.data td.num,
+.data th.num {
+	text-align: end;
+}
+.data tfoot td {
+	font-weight: 600;
+	border-block-end: none;
+}
+.data thead th {
+	color: var(--muted);
+	font-weight: 500;
+	font-size: 0.78rem;
+	white-space: nowrap;
+	background: var(--surface);
+}
+/* Sortable column headers: the header text is a button. */
+.sort-btn {
+	all: unset;
+	box-sizing: border-box;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.25rem;
+	border-radius: 3px;
+	-webkit-tap-highlight-color: transparent;
+}
+th.num .sort-btn {
+	flex-direction: row-reverse;
+}
+@media (hover: hover) and (pointer: fine) {
+	.sort-btn:hover {
+		color: var(--text-2);
+	}
+}
+.sort-btn:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+th[aria-sort] .sort-btn {
+	color: var(--text);
+}
+.sort-arrow {
+	color: var(--accent);
+	font-size: 0.9em;
+	line-height: 1;
+}
+.sort-arrow:empty {
+	display: none;
+}
+@media (max-width: 640px) {
+	/* Bigger touch target without moving the header text. */
+	.sort-btn {
+		padding: 0.35rem 0;
+		margin: -0.35rem 0;
+	}
+}
+@media (hover: hover) and (pointer: fine) {
+	.data tbody tr:hover {
+		background: var(--hover);
+	}
+}
+.data tr.group th {
+	background: var(--surface-2);
+	font-size: 0.8rem;
+	color: var(--text-2);
+}
+.data tr.closed,
+.data tr.past {
+	color: var(--muted);
+}
+/* In a padded card the table lines up with the card's text. A table-scroll
+   card has no padding, so its edge cells take the card's inset instead. */
+.card:not(.table-scroll) > table.data th:first-child,
+.card:not(.table-scroll) > table.data td:first-child,
+.card:not(.table-scroll) > .table-scroll > table.data th:first-child,
+.card:not(.table-scroll) > .table-scroll > table.data td:first-child {
+	padding-inline-start: 0;
+}
+/* The Interest rates card's six columns: on phones the headers wrap and the cells close up so the
+   table fits the card; anything still too wide scrolls inside the card, not the page. */
+@media (max-width: 640px) {
+	.rates-table {
+		font-size: 0.8rem;
+	}
+	.rates-table .small {
+		font-size: 0.92em;
+	}
+	.rates-table th,
+	.rates-table td {
+		padding-inline: 0.3rem;
+	}
+	.rates-table .num,
+	.rates-table thead th {
+		white-space: normal;
+		font-size: 0.72rem;
+	}
+	.rates-table th:last-child,
+	.rates-table td:last-child {
+		padding-inline-end: 0;
+	}
+}
+@media (max-width: 380px) {
+	.rates-table {
+		font-size: 0.74rem;
+	}
+	.rates-table th,
+	.rates-table td {
+		padding-inline: 0.15rem;
+	}
+	.rates-table thead th {
+		font-size: 0.68rem;
+	}
+}
+.card.table-scroll > table.data th:first-child,
+.card.table-scroll > table.data td:first-child {
+	padding-inline-start: 1.2rem;
+}
+.card.table-scroll > table.data th:last-child,
+.card.table-scroll > table.data td:last-child {
+	padding-inline-end: 1.2rem;
+}
+.actions {
+	white-space: nowrap;
+	text-align: end;
+}
+.actions .btn + .btn {
+	margin-inline-start: 0.25rem;
+}
+.tag {
+	display: inline-block;
+	padding: 0.05rem 0.45rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	white-space: nowrap;
+	border: 1px solid var(--border);
+	color: var(--text-2);
+}
+.tag::before {
+	content: "";
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 2px;
+	margin-inline-end: 0.35rem;
+}
+.tag-tbill::before {
+	background: var(--series-tbill);
+}
+.tag-ssb::before {
+	background: var(--series-ssb);
+}
+.tag-sgs::before {
+	background: var(--series-sgs);
+}
+.status {
+	display: block;
+	font-size: 0.72rem;
+	color: var(--muted);
+	margin-block-start: 0.2rem;
+}
+
+/* ----------------------------------------------------------- controls */
+.btn {
+	font: inherit;
+	font-size: 0.88rem;
+	padding: 0.45rem 0.85rem;
+	border-radius: 7px;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+	white-space: nowrap;
+}
+a.btn {
+	text-decoration: none;
+	display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover {
+		background: var(--surface-2);
+	}
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.btn.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+	.btn.primary:hover {
+		opacity: 0.88;
+	}
+}
+.btn.small {
+	font-size: 0.78rem;
+	padding: 0.25rem 0.55rem;
+}
+.btn.danger {
+	color: var(--danger);
+}
+.link {
+	font: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	color: var(--accent);
+	cursor: pointer;
+	text-align: start;
+}
+.icon-btn {
+	font: inherit;
+	font-size: 1.1rem;
+	width: 32px;
+	height: 32px;
+	border-radius: 7px;
+	border: 1px solid transparent;
+	background: none;
+	color: var(--text-2);
+	cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+	.icon-btn:hover {
+		background: var(--hover);
+	}
+}
+input,
+select {
+	font: inherit;
+	font-size: 0.9rem;
+	padding: 0.42rem 0.6rem;
+	border-radius: 7px;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--text);
+	min-width: 0;
+}
+@media (pointer: coarse) {
+	input,
+	select {
+		font-size: max(16px, 0.9rem); /* no zoom on focus in iOS */
+	}
+}
+input:focus-visible,
+select:focus-visible,
+.btn:focus-visible,
+.link:focus-visible,
+.side-nav a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+.check {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.88rem;
+	color: var(--text-2);
+}
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+.field-label {
+	font-size: 0.8rem;
+	color: var(--text-2);
+}
+.hint {
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+fieldset {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding-block: 0.75rem 0.9rem;
+	padding-inline: 0.9rem;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+}
+legend {
+	font-size: 0.8rem;
+	font-weight: 600;
+	padding: 0 0.3rem;
+}
+.rates-grid {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 0.4rem;
+}
+.rates-grid label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+@media (max-width: 520px) {
+	.rates-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+}
+.form-error {
+	color: var(--danger);
+	margin: 0;
+	font-size: 0.85rem;
+	min-height: 1em;
+}
+.form-error:empty {
+	display: none;
+}
+
+/* ------------------------------------------------------------- modal */
+.modal {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding-block: 1.1rem 1.25rem;
+	padding-inline: 1.25rem;
+	width: min(640px, calc(100vw - 32px));
+	max-height: calc(100vh - 48px);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--cds-shadow-popover);
+}
+.modal::backdrop {
+	background: oklch(0% 0 none / 0.35);
+}
+.modal-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-block-end: 0.9rem;
+}
+.modal-head h2 {
+	margin: 0;
+	font-size: var(--cds-font-size-heading);
+}
+.modal-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-block-start: 0.25rem;
+}
+.schedule {
+	max-height: 50vh;
+	overflow-y: auto;
+	margin-block-start: 1rem;
+}
+.schedule thead th {
+	position: sticky;
+	inset-block-start: 0;
+}
+.modal {
+	/* 100vh is taller than the visible area on mobile browsers with toolbars. */
+	max-height: calc(100dvh - 48px);
+	overscroll-behavior: contain;
+}
+
+/* Phones: one scroll area per dialog, close button always visible, no zoom. */
+@media (max-width: 640px) {
+	.modal {
+		padding-block: 0 1rem;
+		padding-inline: 1rem;
+		max-height: calc(100dvh - 32px);
+	}
+	.modal-head {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		gap: 0.5rem;
+		padding-block: 0.75rem 0.5rem;
+		padding-inline: 0;
+		margin-block-end: 0.5rem;
+		background: var(--surface);
+	}
+	.modal-head h2 {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.modal-head .icon-btn {
+		flex: none;
+		width: 44px;
+		height: 44px;
+		margin-inline-end: -0.5rem;
+		font-size: 1.4rem;
+	}
+	/* iOS zooms the page when a focused field's text is under 16px. */
+	input,
+	select,
+	textarea,
+	.modal .form textarea {
+		font-size: 16px;
+	}
+	/* The dialog itself scrolls; a nested 50vh scroller traps touch scrolling. */
+	.schedule {
+		max-height: none;
+		overflow-y: visible;
+	}
+	.schedule .data th,
+	.schedule .data td {
+		padding: 0.5rem 0.4rem;
+		white-space: nowrap;
+	}
+	.facts {
+		gap: 0.2rem 0.75rem;
+	}
+}
+.facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.3rem 1rem;
+	margin: 0;
+	font-size: 0.88rem;
+}
+.facts dt {
+	color: var(--muted);
+}
+.facts dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.calc-out {
+	margin-block-start: 1rem;
+	padding-block-start: 1rem;
+	border-block-start: 1px solid var(--border);
+	font-size: 0.9rem;
+}
+.plain-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.plain-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+.more {
+	display: inline-block;
+	margin-block-start: 0.75rem;
+	font-size: 0.85rem;
+	text-decoration: none;
+}
+
+/* --------------------------------------------------------- misc state */
+.empty-state {
+	text-align: center;
+	padding: 3rem 1rem;
+	color: var(--text-2);
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+.empty-state.big {
+	padding: 4rem 1rem;
+}
+.empty-state h2 {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: var(--text-stat-sm);
+}
+.empty-state p {
+	max-width: 46ch;
+	margin-block: 0.5rem 1.25rem;
+	margin-inline: auto;
+}
+.loading {
+	padding: 2rem 0;
+}
+.toast {
+	position: fixed;
+	inset-block-end: 20px;
+	inset-inline-start: 50%;
+	transform: translate(-50%, 20px);
+	background: var(--text);
+	color: var(--bg);
+	padding: 0.6rem 1rem;
+	border-radius: 8px;
+	font-size: 0.88rem;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s var(--ease-out);
+	z-index: 100;
+	max-width: calc(100vw - 32px);
+}
+.toast.show {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.toast {
+		transition:
+			opacity 0.2s var(--ease-out),
+			transform 0.2s var(--ease-out);
+	}
+}
+/* Press feedback on every input, touch included. */
+.btn:active:not(:disabled),
+.icon-btn:active {
+	scale: 0.97;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.btn,
+	.icon-btn {
+		transition: scale var(--dur-press) var(--ease-out);
+	}
+}
+.toast.error {
+	background: var(--danger);
+	color: var(--surface);
+}
+
+.share-table th {
+	font-weight: 500;
+	font-size: 0.75rem;
+	color: var(--muted);
+	padding-block-end: 0.25rem;
+}
+.card-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+.segmented {
+	display: inline-flex;
+	padding: 2px;
+	border-radius: 8px;
+	background: var(--surface-2);
+	margin-block-end: 0.5rem;
+}
+.seg {
+	font: inherit;
+	font-size: 0.78rem;
+	padding: 0.25rem 0.65rem;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--text-2);
+	cursor: pointer;
+}
+.seg[aria-pressed="true"] {
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: 0 0 0 1px var(--border);
+}
+.seg:focus-visible {
+	outline: 2px solid var(--accent);
+}
+
+.holdings td:not(:first-child) {
+	white-space: nowrap;
+}
+
+.callout {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-inline-start: 3px solid var(--series-tbill);
+	border-radius: var(--radius);
+	padding: 0.75rem 1rem;
+	margin-block-end: 1rem;
+	font-size: 0.9rem;
+	color: var(--text-2);
+}
+.callout strong {
+	color: var(--text);
+}
+.callout.accent {
+	border-inline-start-color: var(--series-ssb);
+}
+.footnote {
+	max-width: 80ch;
+	line-height: 1.5;
+}
+
+.callout p {
+	margin-block: 0.4rem 0;
+	margin-inline: 0;
+}
+.callout-ring {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	margin-block-start: 0.5rem;
+}
+.callout-ring p {
+	margin: 0;
+}
+.ring {
+	position: relative;
+	flex: none;
+	inline-size: 4rem;
+	block-size: 4rem;
+}
+.ring svg {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+.ring circle {
+	fill: none;
+	stroke-width: 7;
+}
+.ring-track {
+	stroke: var(--surface-2);
+}
+.ring-fill {
+	stroke: var(--series-tbill);
+	stroke-linecap: round;
+}
+.ring-label {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	line-height: 1.1;
+}
+.ring-label strong {
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+.ring-label span {
+	font-size: 0.68rem;
+}
+.callout-head {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.75rem;
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	color: var(--text-2);
+}
+.badge::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.badge.conf-low::before {
+	background: var(--danger);
+}
+.badge.conf-medium::before {
+	background: var(--series-ssb);
+}
+.badge.conf-high::before {
+	background: var(--series-sgs);
+}
+
+.badge.sug-keep::before {
+	background: var(--muted);
+}
+.badge.sug-open::before {
+	background: var(--series-tbill);
+}
+.badge.sug-proj::before {
+	background: var(--series-sgs);
+}
+
+.inline.lookup input {
+	flex: 1;
+	min-width: 0;
+}
+.payout {
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: 0.25rem 1rem;
+	justify-content: start;
+	margin: 0;
+}
+.payout dd {
+	margin: 0;
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+.payout .total {
+	font-weight: 600;
+}
+
+[hidden] {
+	/* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must win over component display rules */
+	display: none !important;
+}
+
+.modal-foot > .muted:first-child {
+	margin-inline-end: auto;
+}
+
+/* ------------------------------------------------------------ key dates */
+.key-dates-reminder ul {
+	margin: 0.35rem 0 0;
+	padding-inline-start: 1.1rem;
+}
+.key-dates-reminder li + li {
+	margin-block-start: 0.2rem;
+}
+.key-dates td {
+	vertical-align: top;
+}
+.key-dates tr.expected td {
+	color: var(--text-2);
+}

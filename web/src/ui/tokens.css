@@ -1,0 +1,136 @@
+/* Colour and type tokens, light and dark: the one palette of the site.
+   Each colour token holds its light and its dark value, light-dark(light, dark); color-scheme
+   picks one. Colours are OKLCH (greys with hue none); derive hovers and tints with color-mix(in oklch, …),
+   not a second literal. It follows the OS unless <html data-theme> overrides it (see theme.ts). Switch themes by setting
+   color-scheme, never by redefining tokens. */
+:root {
+	color-scheme: light dark;
+	--color-bg: light-dark(oklch(97.3% 0.005 95.1), oklch(20.8% 0.004 106.7));
+	--color-panel: light-dark(oklch(100% 0 none), oklch(24.7% 0.006 106.8));
+	--color-fg: light-dark(oklch(23.5% 0.006 91.6), oklch(95.5% 0.007 97.4));
+	--color-fg-muted: light-dark(oklch(52.3% 0.009 99), oklch(71.5% 0.012 95.2));
+	--color-border-line: light-dark(
+		oklch(90.9% 0.01 93.6),
+		oklch(32.8% 0.01 99.2)
+	);
+	--color-ok: light-dark(oklch(52.8% 0.111 152), oklch(72.9% 0.131 152.7));
+	--color-warn: light-dark(oklch(58% 0.121 68.9), oklch(76.7% 0.128 77.6));
+	--color-bad: light-dark(oklch(54.3% 0.174 29.7), oklch(71% 0.147 28.3));
+	--cds-chart-grid: light-dark(
+		oklch(93.9% 0.008 98.9),
+		oklch(28.9% 0.007 95.3)
+	);
+	--cds-chart-axis: light-dark(
+		oklch(77.8% 0.013 96.5),
+		oklch(44.2% 0.011 93.7)
+	);
+	--cds-chart-reference: light-dark(
+		oklch(64.3% 0.012 95.2),
+		oklch(62.6% 0.013 96.5)
+	);
+	--cds-chart-muted: light-dark(
+		oklch(81.3% 0.011 95.2),
+		oklch(44.2% 0.011 93.7)
+	);
+	--cds-chart-status-critical: light-dark(
+		oklch(54.3% 0.174 29.7),
+		oklch(71% 0.147 28.3)
+	);
+	--cds-surface-popover: light-dark(
+		oklch(100% 0 none),
+		oklch(28.4% 0.007 106.8)
+	);
+	--cds-border: light-dark(oklch(88.8% 0.011 95.2), oklch(35.5% 0.01 99.2));
+	--cds-shadow-popover: 0 6px 20px
+		light-dark(oklch(0% 0 none / 0.12), oklch(0% 0 none / 0.45));
+	--cds-text-secondary: light-dark(
+		oklch(52.3% 0.009 99),
+		oklch(71.5% 0.012 95.2)
+	);
+
+	--font-anthropic-sans:
+		"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-anthropic-serif: ui-serif, Georgia, "Times New Roman", serif;
+	--cds-font-size-caption: 12px;
+	--cds-font-size-body: 14px;
+	--cds-font-size-heading: 16px;
+	/* Fluid sizes: each grows from its narrow value at 20rem (320px) wide to its desktop value at 77.5rem
+	   (1240px), then stays there, so desktop looks as before. Preferred value = rem + vw, bounds in rem, max at most
+	   2.5x min (zoom). For a new one: slope = (max - min) / 57.5; clamp(min, (min - 20 x slope)rem + (100 x slope)vw,
+	   max). Text up to 16px stays fixed. */
+	--cds-font-size-title: clamp(
+		1.3125rem,
+		1.204rem +
+		0.5435vw,
+		1.625rem
+	); /* 21px to 26px */
+	--text-display: clamp(
+		2.5rem,
+		2.117rem +
+		1.913vw,
+		3.6rem
+	); /* the hero figure */
+	--text-display-mid: clamp(2rem, 1.791rem + 1.043vw, 2.6rem);
+	--text-stat: clamp(
+		1.5rem,
+		1.361rem +
+		0.6957vw,
+		1.9rem
+	); /* gauge and tile figures */
+	--text-stat-sm: clamp(1.2rem, 1.13rem + 0.3478vw, 1.4rem);
+	--cds-font-weight-medium: 500;
+	--cds-gap-xs: 4px;
+	--cds-gap-sm: 8px;
+	--cds-gap-md: 12px;
+	--cds-gap-lg: 16px;
+	--cds-gap-xl: clamp(1.25rem, 1.076rem + 0.8696vw, 1.75rem); /* 20px to 28px */
+	--cds-pad-xs: 4px;
+	--cds-pad-sm: 8px;
+	--cds-pad-md: 12px;
+	--cds-pad-lg: clamp(
+		0.875rem,
+		0.788rem +
+		0.4348vw,
+		1.125rem
+	); /* 14px to 18px */
+	--space-page-start: clamp(
+		1rem,
+		0.8261rem +
+		0.8696vw,
+		1.5rem
+	); /* 16px to 24px above the page */
+	--space-page-end: clamp(
+		2rem,
+		1.652rem +
+		1.739vw,
+		3rem
+	); /* 32px to 48px below it */
+	--space-app-gap: clamp(
+		1.5rem,
+		1.152rem +
+		1.739vw,
+		2.5rem
+	); /* sidebar to content, 24px to 40px */
+	--cds-radius: 8px;
+	--cds-dur-slow: 0.3s;
+	/* Motion: ease-out for things entering, leaving or responding to a press; ease-in-out for moving something
+	   already on screen. Keep UI transitions at 300ms or less, and name the properties (never `all`). */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--dur-press: 160ms;
+	/* Categorical chart colours, the same in both themes. */
+	--chart-c0: oklch(59.3% 0.155 257.2);
+	--chart-c1: oklch(68.5% 0.148 50.8);
+	--chart-c2: oklch(62% 0.123 147.9);
+	--chart-c3: oklch(57.7% 0.152 315.3);
+	--chart-c4: oklch(54.3% 0.174 29.7);
+	--chart-c5: oklch(63.2% 0.116 174.5);
+	--chart-c6: oklch(73.5% 0.146 84.3);
+	--chart-c7: oklch(63% 0.015 202.4);
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
