@@ -27,32 +27,39 @@ const side = mountSideNav(
 	routes.map((r) => ({ id: r.path, label: r.label, href: `#${r.path}` })),
 );
 const dataNote = h("span", {});
+
+function footCol(title: string, text: string) {
+	return h("div", {}, h("h2", {}, title), h("p", {}, text));
+}
 document
 	.querySelector(".app-main")
 	?.append(
 		h("main", { id: "main" }, view),
 		h(
 			"footer",
-			{ class: "site-foot muted small" },
+			{ class: "site-foot" },
 			h(
-				"p",
-				{},
-				"Your holdings are saved only in this browser: nothing is sent anywhere. Use Export on the Holdings tab to back them up or move them to another device.",
+				"div",
+				{ class: "site-foot-cols" },
+				footCol(
+					"Your data",
+					"Saved only in this browser; nothing is sent anywhere. Back it up with Export on the Holdings tab.",
+				),
+				footCol(
+					"Not advice",
+					"An independent project, not affiliated with MAS or any bank. For information only. Projected rates and expected dates are estimates: check with MAS and your bank before acting.",
+				),
+				footCol(
+					"Source",
+					"Rates, auctions and yields from MAS's public statistics, refreshed every few hours.",
+				),
 			),
 			h(
 				"p",
-				{},
-				h("strong", {}, "Disclaimer. "),
-				"SG Bonds is an independent project, not affiliated with or endorsed by the Monetary Authority of Singapore (MAS), the Singapore Government or any bank. It is for information only and is not financial advice or a recommendation to buy, sell, hold or switch any security. Figures may be wrong or out of date; projected SSB rates and expected dates are estimates. Check with MAS and your bank before acting.",
-			),
-			h(
-				"p",
-				{},
-				"Data: MAS public statistics. ",
+				{ class: "site-foot-line" },
 				dataNote,
-				" ",
 				h("a", { href: "https://github.com/plwg/sg-bonds" }, "Source code"),
-				" (MIT licence).",
+				" · MIT licence",
 			),
 		),
 	);
@@ -78,7 +85,7 @@ async function render() {
 		);
 	}
 	if (masFetchedAt)
-		dataNote.textContent = `Data fetched ${new Date(masFetchedAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })}.`;
+		dataNote.textContent = `MAS data fetched ${new Date(masFetchedAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })} · `;
 }
 
 window.addEventListener("hashchange", render);
