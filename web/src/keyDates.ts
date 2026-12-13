@@ -90,10 +90,15 @@ export function keyDatesCard(cal: KeyCalendar): HTMLElement {
 		return h(
 			"tr",
 			{ class: k.confirmed ? "" : "expected" },
-			h("td", {}, dayDate(k.date), h("div", { class: "muted small" }, when(n))),
 			h(
 				"td",
-				{},
+				{ class: "kd-date" },
+				dayDate(k.date),
+				h("div", { class: "kd-when muted small" }, when(n)),
+			),
+			h(
+				"td",
+				{ class: "kd-event" },
 				h("span", {
 					class: `swatch bg-${KIND_OF[k.kind]}`,
 					"aria-hidden": "true",
@@ -110,10 +115,16 @@ export function keyDatesCard(cal: KeyCalendar): HTMLElement {
 						)
 					: null,
 			),
-			h("td", {}, k.apply_by ? dayDate(k.apply_by) : "—"),
 			h(
 				"td",
-				{},
+				{ class: k.apply_by ? "kd-apply" : "kd-apply none" },
+				// Shown only in the stacked layout on narrow screens, where there's no column header.
+				h("span", { class: "kd-label" }, "Apply by 9pm "),
+				k.apply_by ? dayDate(k.apply_by) : "—",
+			),
+			h(
+				"td",
+				{ class: "kd-status" },
 				k.confirmed ? "Announced" : h("span", { class: "muted" }, "Expected"),
 			),
 		);
