@@ -20,6 +20,17 @@ import init, * as core from "./wasm/sgbonds.js";
 export class ApiError extends Error {}
 
 const KEY = "sg-bonds:holdings";
+/** The sample portfolio while a visitor looks around with it: kept for this tab only, apart from
+ * their own holdings, which it never reads or writes. */
+const SAMPLE_KEY = "sg-bonds:sample";
+
+function sampleHoldings(): string | null {
+	try {
+		return sessionStorage.getItem(SAMPLE_KEY);
+	} catch {
+		return null;
+	}
+}
 
 /** Today in Singapore, as YYYY-MM-DD. */
 export function todaySg(): string {
@@ -27,6 +38,8 @@ export function todaySg(): string {
 }
 
 function loadHoldings(): string {
+	const sample = sampleHoldings();
+	if (sample !== null) return sample;
 	try {
 		return localStorage.getItem(KEY) ?? "[]";
 	} catch {
@@ -36,7 +49,9 @@ function loadHoldings(): string {
 
 function saveHoldings(holdings: unknown) {
 	try {
-		localStorage.setItem(KEY, JSON.stringify(holdings));
+		if (sampleHoldings() !== null)
+			sessionStorage.setItem(SAMPLE_KEY, JSON.stringify(holdings));
+		else localStorage.setItem(KEY, JSON.stringify(holdings));
 	} catch {
 		throw new ApiError(
 			"Couldn't save: this browser isn't letting the page store data (private mode?)",
@@ -79,6 +94,35 @@ async function change(f: (holdings: string) => string): Promise<HoldingView> {
 	return r.view;
 }
 
+/** Fired on window when the sample portfolio is turned on or off. */
+export const SAMPLE_EVENT = "sg-bonds:sample";
+
+export const sample = {
+	/** Whether the page is showing the sample portfolio instead of the visitor's own. */
+	active: () => sampleHoldings() !== null,
+	/** Show the sample portfolio, picked from the latest MAS data. */
+	start: async () => {
+		const holdings = await call<Holding[]>(() =>
+			core.sample_holdings(todaySg()),
+		);
+		try {
+			sessionStorage.setItem(SAMPLE_KEY, JSON.stringify(holdings));
+		} catch {
+			throw new ApiError(
+				"Couldn't open the sample: this browser isn't letting the page store data",
+			);
+		}
+		window.dispatchEvent(new Event(SAMPLE_EVENT));
+	},
+	/** Back to the visitor's own holdings; changes made to the sample are dropped. */
+	exit: () => {
+		try {
+			sessionStorage.removeItem(SAMPLE_KEY);
+		} catch {}
+		window.dispatchEvent(new Event(SAMPLE_EVENT));
+	},
+};
+
 export const api = {
 	holdings: () =>
 		call<HoldingView[]>(() => core.list(loadHoldings(), todaySg())),
@@ -120,10 +164,12 @@ export const api = {
 	calendar: (days = 60) =>
 		call<KeyCalendar>(() => core.calendar(todaySg(), days)),
 	export: () => call<Holding[]>(() => loadHoldings()),
+	/** Replaces the visitor's own holdings, leaving the sample if it's showing. */
 	import: async (holdings: Holding[]) => {
 		const ok = await call<Holding[]>(() =>
 			core.import_holdings(JSON.stringify(holdings)),
 		);
+		if (sample.active()) sample.exit();
 		saveHoldings(ok);
 		return { imported: ok.length };
 	},

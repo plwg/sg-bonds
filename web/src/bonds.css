@@ -1232,3 +1232,33 @@ legend {
 		display: inline;
 	}
 }
+
+/* ------------------------------------------------- sample portfolio */
+.sample-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-inline-start: 3px solid var(--series-ssb);
+	border-radius: var(--radius);
+	padding: 0.5rem 0.75rem 0.5rem 1rem;
+	margin-block-end: 1rem;
+	font-size: 0.9rem;
+	color: var(--text-2);
+}
+.sample-bar[hidden] {
+	display: none;
+}
+.sample-bar p {
+	margin: 0;
+}
+.sample-bar strong {
+	color: var(--text);
+}
+.sample-offer {
+	margin-block: 1.25rem 0;
+	font-size: 0.9rem;
+}

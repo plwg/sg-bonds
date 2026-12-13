@@ -1,5 +1,6 @@
-import { masFetchedAt } from "./api";
+import { masFetchedAt, SAMPLE_EVENT } from "./api";
 import { h } from "./dom";
+import { sampleBar } from "./sample";
 import { mountSideNav } from "./ui/sidenav";
 import { initTheme, toggleTheme } from "./ui/theme";
 import { cashflowsView } from "./views/cashflows";
@@ -34,7 +35,7 @@ function footCol(title: string, text: string) {
 document
 	.querySelector(".app-main")
 	?.append(
-		h("main", { id: "main" }, view),
+		h("main", { id: "main" }, sampleBar(), view),
 		h(
 			"footer",
 			{ class: "site-foot" },
@@ -89,4 +90,5 @@ async function render() {
 }
 
 window.addEventListener("hashchange", render);
+window.addEventListener(SAMPLE_EVENT, render);
 render();

@@ -8,5 +8,6 @@ pub mod mas;
 pub mod mas_data;
 pub mod model;
 pub mod portfolio;
+pub mod sample;
 pub mod service;
 pub mod ssb_projection;

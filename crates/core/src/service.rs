@@ -129,6 +129,11 @@ pub fn remove_redemption(
     Ok(Changed { holdings, view })
 }
 
+/// A sample portfolio picked from the latest MAS data, for visitors to look around with.
+pub fn sample(mas: &MasData, today: Date) -> Vec<Holding> {
+    crate::sample::portfolio(mas, today)
+}
+
 /// Check an imported file's holdings before they replace the saved ones.
 pub fn import(holdings: Vec<Holding>) -> Result<Vec<Holding>> {
     for h in &holdings {

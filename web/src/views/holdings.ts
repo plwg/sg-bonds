@@ -1,5 +1,6 @@
 import { api } from "../api";
 import { addMonthsIso, download, fmt, h, modal, toast, todayIso } from "../dom";
+import { sampleButton } from "../sample";
 import { makeSortable } from "../sortable";
 import {
 	FUNDING_LABEL,
@@ -87,6 +88,7 @@ export async function holdingsView(root: HTMLElement): Promise<void> {
 							? "No holdings yet. Add your first T-bill, Savings Bond or SGS bond."
 							: "No holdings match this filter.",
 					),
+					holdings.length === 0 ? sampleButton() : null,
 				)
 			: h(
 					"div",

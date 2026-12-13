@@ -214,3 +214,10 @@ pub fn calc_sgs(
 pub fn calc_ssb(rates: Vec<f64>) -> Out {
     done(service::calc_ssb(&rates))
 }
+
+/// A sample portfolio from the latest MAS data, as holdings JSON.
+#[wasm_bindgen]
+pub fn sample_holdings(today: &str) -> Out {
+    let today = date(today)?;
+    with_mas(|l| json(&service::sample(&l.mas, today)))
+}

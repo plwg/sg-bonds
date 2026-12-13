@@ -2,6 +2,7 @@ import { api } from "../api";
 import { shareBar, stackedBars } from "../charts";
 import { fmt, h, todayIso } from "../dom";
 import { keyDatesReminder } from "../keyDates";
+import { sampleButton } from "../sample";
 import { makeSortable } from "../sortable";
 import {
 	announcedOpen,
@@ -384,6 +385,7 @@ export async function dashboardView(root: HTMLElement): Promise<void> {
 					},
 					"+ Add your first holding",
 				),
+				h("p", { class: "sample-offer" }, "Not ready yet? ", sampleButton()),
 			),
 		);
 		return;
