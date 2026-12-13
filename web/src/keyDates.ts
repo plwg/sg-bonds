@@ -1,4 +1,4 @@
-import { fmt, h } from "./dom";
+import { fmt, h, infoTip, notes } from "./dom";
 import type { KeyCalendar, KeyDate, KeyKind, Kind } from "./types";
 
 /** How soon a reminder shows at the top of the page. */
@@ -132,7 +132,29 @@ export function keyDatesCard(cal: KeyCalendar): HTMLElement {
 	return h(
 		"section",
 		{ class: "card" },
-		h("h2", {}, "Next 60 days"),
+		h(
+			"h2",
+			{ class: "with-info" },
+			"Next 60 days",
+			infoTip(
+				"About these dates",
+				notes([
+					[
+						"Announced",
+						"From MAS, which publishes each auction about a week ahead.",
+					],
+					[
+						"Expected",
+						"Follows MAS's usual schedule, and can move around public holidays.",
+					],
+					[
+						"Auctions",
+						"Banks take cash applications until 9pm the day before. CPF and SRS applications close earlier.",
+					],
+					["SSBs", "Applications close at 9pm on the closing day."],
+				]),
+			),
+		),
 		rows.length === 0
 			? h("p", { class: "muted" }, "Nothing in the next 60 days.")
 			: h(
@@ -152,10 +174,5 @@ export function keyDatesCard(cal: KeyCalendar): HTMLElement {
 					),
 					h("tbody", {}, rows),
 				),
-		h(
-			"p",
-			{ class: "muted small" },
-			"Announced dates come from MAS, which publishes an auction about a week ahead. Expected dates follow MAS's usual cadence and can move around holidays. Banks take cash applications until 9pm the day before an auction (earlier for CPF and SRS funds), and SSB applications until 9pm on the closing day.",
-		),
 	);
 }

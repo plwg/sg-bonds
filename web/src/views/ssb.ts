@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { type LineSeries, lineChart } from "../charts";
-import { fmt, h, s, todayIso } from "../dom";
+import { fmt, h, infoTip, notes, s, todayIso } from "../dom";
 import { makeSortable } from "../sortable";
 import {
 	announcedOpen,
@@ -183,15 +183,21 @@ function curveCard(p: SsbProjection, mine: SsbPortfolioCurve | null) {
 	return h(
 		"section",
 		{ class: "card" },
-		h("h2", {}, "Yield by years held"),
 		h(
-			"p",
-			{ class: "muted small" },
-			`Average yearly return if held for 1 to 10 years. ${
-				own.size > 0
-					? `"Your SSBs" is what the SSBs you hold earn from the ${next} issue date if kept that many more years, weighted by amount; a bond that matures sooner counts to its maturity. The line ends where every bond is held to maturity, at their yield to maturity.`
-					: ""
-			}${r ? " The shaded band is the projection's likely range." : ""}`,
+			"h2",
+			{ class: "with-info" },
+			"Yield by years held",
+			infoTip(
+				"About this chart",
+				notes([
+					["Each line", "The average yearly return if held for 1 to 10 years."],
+					own.size > 0 && [
+						"Your SSBs",
+						`What the SSBs you hold earn from the ${next} issue date if kept that many more years, weighted by amount. A bond that matures sooner counts only to its maturity. The line ends once every bond is held to maturity, at their yield to maturity.`,
+					],
+					r && ["Shaded band", "The projection's likely range."],
+				]),
+			),
 		),
 		lineChart({
 			categories: years.map(String),
@@ -244,11 +250,39 @@ function holdingsCard(
 	return h(
 		"section",
 		{ class: "card" },
-		h("h2", {}, "Keep or switch your SSBs"),
 		h(
-			"p",
-			{ class: "muted small" },
-			`Both yields cover the same dates: from the ${monthLong(p.projected.issue_month)} issue date to your bond's maturity. "Keep" is your bond's yield on its payments from then on, against what redeeming it would pay (principal plus accrued interest). "Switch" buys the new bond with that money and redeems it when your bond would have matured. The figure under each switch yield is the difference from keeping; positive means switching earns more. It ignores the $2 redemption fee and the day or so between the new bond's issue and your redemption payout. A switch is only suggested when it gains more than ${MARGIN.toFixed(2)}% a year, and for the projected issue only if that still holds at the bottom of its likely range.`,
+			"h2",
+			{ class: "with-info" },
+			"Keep or switch your SSBs",
+			infoTip(
+				"How keep and switch compare",
+				notes([
+					[
+						"Period",
+						`Both yields cover the same dates: from the ${projName} issue date to your bond's maturity.`,
+					],
+					[
+						"Keep",
+						"Your bond's yield on its payments from then on, against what redeeming it would pay (principal plus accrued interest).",
+					],
+					[
+						"Switch",
+						"Redeem, buy the new bond with that money, and redeem it when your bond would have matured.",
+					],
+					[
+						"Figure under",
+						"The difference from keeping. Positive means switching earns more.",
+					],
+					[
+						"Suggested",
+						`Only when switching gains more than ${MARGIN.toFixed(2)}% a year. For the projected issue, only if that still holds at the bottom of its likely range.`,
+					],
+					[
+						"Left out",
+						"The $2 redemption fee, and the day or so between the new bond's issue and your redemption payout.",
+					],
+				]),
+			),
 		),
 		h(
 			"div",
@@ -501,8 +535,35 @@ export async function ssbView(root: HTMLElement): Promise<void> {
 		yieldsCard(p),
 		h(
 			"p",
-			{ class: "muted small footnote" },
-			"How it's worked out: MAS sets each SSB from the previous-but-one month's average 1, 2, 5 and 10-year SGS yields. Following MAS's technical specifications, the yields are joined by a Hermite spline, and each year's rate is set so that holding the bond for any number of years earns the SGS yield for that period. If that would make a rate step down, the early rates are lowered just enough to keep them stepping up. Tested against all 135 issues from Oct 2015 to Dec 2026, it matched 98.6% of MAS's yearly rates exactly; the rest were off by 0.01%. Data: MAS statistics API. Not financial advice.",
+			{ class: "muted small footnote with-info" },
+			"How the projection is worked out",
+			infoTip(
+				"How the projection is worked out",
+				notes([
+					[
+						"Inputs",
+						"MAS sets each SSB from the average 1, 2, 5 and 10-year SGS yields of the month before last.",
+					],
+					[
+						"Curve",
+						"Following MAS's technical specifications, those yields are joined into a curve by a Hermite spline.",
+					],
+					[
+						"Rates",
+						"Each year's rate is set so that holding the bond for any number of years earns the SGS yield for that period.",
+					],
+					[
+						"Step-up",
+						"If that would make a rate step down, the early rates are lowered just enough to keep them stepping up.",
+					],
+					[
+						"Tested",
+						"Against all 135 issues from Oct 2015 to Dec 2026: 98.6% of MAS's yearly rates matched exactly, and the rest were off by 0.01%.",
+					],
+					["Data", "MAS statistics API."],
+					["Not advice", "For information only, not financial advice."],
+				]),
+			),
 		),
 	);
 }

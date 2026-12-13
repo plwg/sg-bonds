@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { shareBar, stackedBars } from "../charts";
-import { fmt, h, todayIso } from "../dom";
+import { fmt, h, infoTip, notes, todayIso } from "../dom";
 import { keyDatesReminder } from "../keyDates";
 import { sampleButton } from "../sample";
 import { makeSortable } from "../sortable";
@@ -36,8 +36,13 @@ function tile(label: string, value: string, sub?: string) {
 	);
 }
 
-function card(title: string, ...body: (HTMLElement | null)[]) {
-	return h("section", { class: "card" }, h("h2", {}, title), ...body);
+function card(title: string | HTMLElement, ...body: (HTMLElement | null)[]) {
+	return h(
+		"section",
+		{ class: "card" },
+		typeof title === "string" ? h("h2", {}, title) : title,
+		...body,
+	);
 }
 
 const kindSeries = (pick: (k: Kind) => number[]) =>
@@ -302,7 +307,7 @@ function ratesCard(s: Summary): HTMLElement {
 				);
 			}
 			const [y1, , , y10] = r.yields;
-			curve.textContent = `SGS yields of ${fmt.date(r.curve_date)}, ${fmt.pct(y1)} (1 year) to ${fmt.pct(y10)} (10 years)`;
+			curve.textContent = `SGS yields of ${fmt.date(r.curve_date)} (${fmt.pct(y1)} for 1 year to ${fmt.pct(y10)} for 10 years)`;
 		},
 		() => {
 			for (const td of npvCells.values()) td.textContent = "—";
@@ -310,8 +315,35 @@ function ratesCard(s: Summary): HTMLElement {
 				"the latest SGS yields (unavailable from MAS just now)";
 		},
 	);
+	const columnNotes = notes([
+		[
+			"NPV",
+			[
+				"The coupons and principal still to come, discounted on ",
+				curve,
+				". The yields are built into a curve the way MAS sets SSB rates.",
+			],
+		],
+		[
+			"Duration",
+			"The average time until those payments, weighted by their value (Macaulay duration).",
+		],
+		[
+			"Rates ±1 point",
+			"How much the value would change if every yield moved up or down by 1 percentage point.",
+		],
+		[
+			"(Brackets)",
+			"SSB gains you can't realise. SSBs can't be sold: if yields fall, you get the benefit only as higher coupons by holding on. If yields rise, you lose nothing, because you can redeem at par.",
+		],
+	]);
 	return card(
-		"Interest rates",
+		h(
+			"h2",
+			{ class: "with-info" },
+			"Interest rates",
+			infoTip("What these columns mean", columnNotes),
+		),
 		h(
 			"div",
 			{ class: "table-scroll" },
@@ -348,13 +380,6 @@ function ratesCard(s: Summary): HTMLElement {
 					),
 				),
 			),
-		),
-		h(
-			"p",
-			{ class: "muted small" },
-			"NPV: the coupons and principal still to come, discounted on ",
-			curve,
-			", built into a curve the way MAS sets SSB rates. Duration: the average time to those payments, weighted by their value (Macaulay). Rates ±1 point: the change in value if every yield moved by that much. Brackets: SSB gains you can't realise. SSBs can't be sold, so a fall in yields pays them only as higher coupons by holding, and a rise costs them nothing because they can be redeemed at par.",
 		),
 	);
 }

@@ -1262,3 +1262,114 @@ legend {
 	margin-block: 1.25rem 0;
 	font-size: 0.9rem;
 }
+
+/* An ⓘ button whose panel shows on hover or focus, or stays open once clicked (see infoTip). */
+/* A line with an ⓘ at its end (see infoTip). The icon is sized in cap heights of the line's own font
+   and dropped by half the difference, so its centre sits on the middle of the capitals whatever the
+   font. Its box has no baseline of its own, so its bottom edge sits on the text's baseline. */
+.info-tip {
+	position: relative;
+	display: inline-flex;
+	vertical-align: -0.2cap;
+	margin-inline-start: 0.35em;
+}
+.info-btn {
+	display: flex;
+	padding: 0;
+	font: inherit; /* buttons don't inherit it, and the icon is sized by it */
+	border: 0;
+	background: none;
+	color: var(--muted);
+	cursor: help;
+	border-radius: 50%;
+}
+.info-btn svg {
+	inline-size: 1.4cap;
+	block-size: 1.4cap;
+	fill: none;
+	stroke: currentColor;
+}
+.info-ring {
+	stroke-width: 1.25;
+}
+.info-dot {
+	fill: currentColor;
+	stroke: none;
+}
+.info-stem {
+	stroke-width: 1.6;
+	stroke-linecap: round;
+}
+.info-btn:hover,
+.info-tip.open .info-btn {
+	color: var(--text);
+}
+.info-panel {
+	position: absolute;
+	inset-block-start: calc(100% + 0.4rem);
+	inset-inline-start: -0.5rem;
+	z-index: 3;
+	inline-size: min(34rem, calc(100vw - 2rem));
+	padding: 0.75rem 0.9rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	box-shadow: var(--cds-shadow-popover);
+	font-family: var(--font-anthropic-sans);
+	font-size: 0.8rem;
+	font-weight: 400;
+	/* Inside a heading: don't take on its balanced wrapping or spacing. */
+	text-wrap: pretty;
+	letter-spacing: normal;
+	text-align: start;
+	color: var(--text-2);
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.1s,
+		visibility 0.1s;
+}
+.info-tip:hover .info-panel,
+.info-tip:focus-within .info-panel,
+.info-tip.open .info-panel {
+	visibility: visible;
+	opacity: 1;
+}
+/* Narrow screens: the panel spans the line it's on instead of hanging off the button. */
+@media (max-width: 40rem) {
+	.with-info {
+		position: relative;
+	}
+	.with-info .info-tip {
+		position: static;
+	}
+	.with-info .info-panel {
+		inset-inline: 0;
+		inline-size: auto;
+	}
+}
+
+/* Short definitions of a table's columns: term on the left, meaning beside it. */
+.table-notes {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.4rem 1rem;
+	margin: 0;
+	line-height: 1.5;
+}
+.table-notes dt {
+	font-weight: 600;
+	color: var(--text);
+}
+.table-notes dd {
+	margin: 0;
+}
+@media (max-width: 30rem) {
+	.table-notes {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+	.table-notes dd {
+		margin-block-end: 0.5rem;
+	}
+}

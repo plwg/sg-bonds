@@ -128,3 +128,63 @@ export function modal(title: string, body: HTMLElement): HTMLDialogElement {
 	dlg.showModal();
 	return dlg;
 }
+
+/** An ⓘ button that shows `content` on hover or focus; a click or tap pins it open, Escape or a
+ * click elsewhere closes it. */
+export function infoTip(label: string, content: HTMLElement): HTMLElement {
+	const panel = h("div", { class: "info-panel", role: "tooltip" }, content);
+	panel.id = `info-${Math.random().toString(36).slice(2)}`;
+	const btn = h(
+		"button",
+		{
+			type: "button",
+			class: "info-btn",
+			"aria-label": label,
+			"aria-describedby": panel.id,
+			"aria-expanded": "false",
+		},
+		s(
+			"svg",
+			{ viewBox: "0 0 16 16", "aria-hidden": "true" },
+			s("circle", { cx: 8, cy: 8, r: 7.25, class: "info-ring" }),
+			s("circle", { cx: 8, cy: 4.75, r: 1.05, class: "info-dot" }),
+			s("path", { d: "M8 7.25v4.75", class: "info-stem" }),
+		),
+	);
+	const tip = h("span", { class: "info-tip" }, btn, panel);
+	const set = (open: boolean) => {
+		tip.classList.toggle("open", open);
+		btn.setAttribute("aria-expanded", String(open));
+	};
+	btn.addEventListener("click", () => set(!tip.classList.contains("open")));
+	tip.addEventListener("keydown", (e) => {
+		if (e.key === "Escape") {
+			set(false);
+			btn.blur();
+		}
+	});
+	const outside = (e: MouseEvent) => {
+		// The page re-renders often: drop the listener once the tip has gone.
+		if (!tip.isConnected) document.removeEventListener("click", outside);
+		else if (!tip.contains(e.target as Node)) set(false);
+	};
+	document.addEventListener("click", outside);
+	return tip;
+}
+
+/** Short definitions for an info tip: term on the left, meaning beside it. False entries are
+ * left out. */
+export function notes(
+	items: (
+		| [string, string | Node | (string | Node)[]]
+		| false
+		| null
+		| undefined
+	)[],
+): HTMLElement {
+	return h(
+		"dl",
+		{ class: "table-notes" },
+		items.flatMap((it) => (it ? [h("dt", {}, it[0]), h("dd", {}, it[1])] : [])),
+	);
+}
