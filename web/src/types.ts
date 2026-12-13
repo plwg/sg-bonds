@@ -226,8 +226,16 @@ export interface SsbCurvePoint {
 /** The holdings' remaining payments valued on the latest SGS curve. */
 export interface NpvReport {
 	curve_date: string;
-	/** 1, 2, 5 and 10-year SGS yields, % p.a. */
-	yields: [number, number, number, number];
+	/** The curve's points, shortest first: each benchmark at the years its bond has left. */
+	curve: {
+		/** MAS's label, years. */
+		tenor: number;
+		years: number;
+		/** % p.a. */
+		yield_pct: number;
+		/** The bond the benchmark was matched to. */
+		issue_code: string | null;
+	}[];
 	value: number;
 	npv: number;
 	holdings: {

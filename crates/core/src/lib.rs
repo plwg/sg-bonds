@@ -4,6 +4,7 @@
 
 pub mod calc;
 pub mod calendar;
+pub mod curve;
 pub mod mas;
 pub mod mas_data;
 pub mod model;

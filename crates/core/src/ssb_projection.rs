@@ -13,6 +13,7 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 use crate::calc;
+use crate::curve;
 use crate::mas_data::{DailyYields, MasData};
 
 /// Benchmark tenors (years) MAS takes reference yields for.
@@ -24,61 +25,13 @@ const TENORS: [f64; 4] = [1.0, 2.0, 5.0, 10.0];
 /// cubic Hermite spline whose slope at each knot is the average of the neighbouring secant
 /// slopes (one-sided at the ends) is the one that reproduces MAS's published coupons.
 pub fn par_curve(yields: [f64; 4]) -> [f64; 10] {
-    let secant: [f64; 3] =
-        std::array::from_fn(|k| (yields[k + 1] - yields[k]) / (TENORS[k + 1] - TENORS[k]));
-    let slope = [
-        secant[0],
-        0.5 * (secant[0] + secant[1]),
-        0.5 * (secant[1] + secant[2]),
-        secant[2],
-    ];
-    std::array::from_fn(|i| {
-        let t = (i + 1) as f64;
-        let k = TENORS[..3]
-            .iter()
-            .rposition(|&x| x <= t)
-            .unwrap_or(0)
-            .min(2);
-        let h = TENORS[k + 1] - TENORS[k];
-        let s = (t - TENORS[k]) / h;
-        let (s2, s3) = (s * s, s * s * s);
-        (2.0 * s3 - 3.0 * s2 + 1.0) * yields[k]
-            + (s3 - 2.0 * s2 + s) * h * slope[k]
-            + (-2.0 * s3 + 3.0 * s2) * yields[k + 1]
-            + (s3 - s2) * h * slope[k + 1]
-    })
+    std::array::from_fn(|i| curve::hermite(&TENORS, &yields, (i + 1) as f64))
 }
 
 /// Discount factors for 1..=10 years bootstrapped from annual-coupon par yields (spec 4.3a).
 fn discount_factors(par_pct: &[f64; 10]) -> [f64; 10] {
-    let mut df = [0.0; 10];
-    let mut sum = 0.0;
-    for (d, y) in df.iter_mut().zip(par_pct) {
-        let y = y / 100.0;
-        *d = (1.0 - y * sum) / (1.0 + y);
-        sum += *d;
-    }
-    df
-}
-
-/// Discount factor for a payment `t` years away on the SGS curve given by the 1, 2, 5 and
-/// 10-year reference yields: the par curve and its bootstrapped yearly discount factors, as
-/// MAS builds them for SSB coupons, joined log-linearly between whole years. Inside a year it
-/// uses the 1-year rate; past ten, the 10-year zero rate.
-pub fn curve_discount(yields: [f64; 4]) -> impl Fn(f64) -> f64 {
-    let df = discount_factors(&par_curve(yields));
-    move |t: f64| {
-        if t <= 1.0 {
-            df[0].powf(t)
-        } else if t >= 10.0 {
-            df[9].powf(t / 10.0)
-        } else {
-            let a = t.floor();
-            let w = t - a;
-            let (lo, hi) = (df[a as usize - 1], df[a as usize]);
-            ((1.0 - w) * lo.ln() + w * hi.ln()).exp()
-        }
-    }
+    let df = curve::bootstrap(par_pct);
+    std::array::from_fn(|i| df[i])
 }
 
 /// MAS's step-up coupons (% p.a., 2 dp) from the average 1, 2, 5 and 10-year SGS yields
@@ -464,14 +417,6 @@ mod tests {
         let c = par_curve(y);
         for (t, v) in [(1, y[0]), (2, y[1]), (5, y[2]), (10, y[3])] {
             assert!((c[t - 1] - v).abs() < 1e-12);
-        }
-    }
-
-    #[test]
-    fn flat_curve_discounts_at_its_yield() {
-        let df = curve_discount([3.0; 4]);
-        for t in [0.25, 1.0, 2.5, 7.0, 9.75, 12.0] {
-            assert!((df(t) - 1.03f64.powf(-t)).abs() < 1e-12, "{t}");
         }
     }
 

@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 use crate::calc;
 use crate::calendar::{self, Calendar};
+use crate::curve::{self, CurvePoint};
 use crate::mas::{self, Lookup};
 use crate::mas_data::MasData;
 use crate::model::{Holding, HoldingInput, Kind, Redemption, RedemptionInput};
@@ -256,21 +257,16 @@ pub struct NpvRow {
 #[derive(Debug, Serialize)]
 pub struct NpvReport {
     pub curve_date: Date,
-    /// 1, 2, 5 and 10-year SGS yields, % p.a.
-    pub yields: [f64; 4],
+    /// The curve's points, shortest first: each benchmark at the years its bond has left.
+    pub curve: Vec<CurvePoint>,
     pub value: f64,
     pub npv: f64,
     pub holdings: Vec<NpvRow>,
 }
 
 pub fn npv(holdings: &[Holding], mas: &MasData, today: Date) -> Result<NpvReport> {
-    let last = mas
-        .daily
-        .iter()
-        .max_by_key(|d| d.date)
-        .ok_or("no SGS yields in the MAS data")?;
-    let yields = [last.y1, last.y2, last.y5, last.y10];
-    let df = ssb_projection::curve_discount(yields);
+    let (curve_date, points) = curve::latest(mas).ok_or("no SGS yields in the MAS data")?;
+    let df = curve::discount(&points);
     let rows: Vec<NpvRow> = holdings
         .iter()
         .filter_map(|h| {
@@ -284,8 +280,8 @@ pub fn npv(holdings: &[Holding], mas: &MasData, today: Date) -> Result<NpvReport
         })
         .collect();
     Ok(NpvReport {
-        curve_date: last.date,
-        yields,
+        curve_date,
+        curve: points,
         value: rows.iter().map(|r| r.value).sum(),
         npv: rows.iter().map(|r| r.npv).sum(),
         holdings: rows,

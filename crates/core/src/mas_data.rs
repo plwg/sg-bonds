@@ -66,6 +66,26 @@ pub struct DailyYields {
     pub y10: f64,
 }
 
+/// One SGS benchmark on a day: its nominal tenor, yield and (for bonds) clean price.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Benchmark {
+    /// Years, as MAS labels it (1 is the 1-year T-bill). The bond behind it usually has less
+    /// time left: the "50-year" benchmark was issued in 2022.
+    pub tenor: u32,
+    /// % p.a.
+    pub yield_pct: f64,
+    /// Clean price per 100; none for the T-bill.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price: Option<f64>,
+}
+
+/// Every benchmark MAS quoted on the latest day, 1 to 50 years.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Benchmarks {
+    pub date: Date,
+    pub points: Vec<Benchmark>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MasData {
     /// When the data was fetched (RFC 3339).
@@ -77,6 +97,9 @@ pub struct MasData {
     pub ssb_rates: Vec<SsbRates>,
     /// Recent daily benchmark yields, oldest first.
     pub daily: Vec<DailyYields>,
+    /// The latest day's full set of benchmarks, out to 50 years (absent in older data).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub benchmarks: Option<Benchmarks>,
 }
 
 impl MasData {

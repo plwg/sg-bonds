@@ -10,7 +10,9 @@ use std::process::ExitCode;
 use jiff::civil::Date;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use sgbonds_core::mas_data::{BillBondRow, DailyYields, MasData, SsbRates, SsbRow};
+use sgbonds_core::mas_data::{
+    Benchmark, Benchmarks, BillBondRow, DailyYields, MasData, SsbRates, SsbRow,
+};
 use sgbonds_core::ssb_projection;
 
 const MAS_BASE: &str = "https://eservices.mas.gov.sg/statistics/api/v1/bondsandbills/m";
@@ -33,6 +35,42 @@ struct DailyRow {
     bid_2y_bond_yield: Option<f64>,
     bid_5y_bond_yield: Option<f64>,
     bid_10y_bond_yield: Option<f64>,
+    bid_2y_bond_price: Option<f64>,
+    bid_5y_bond_price: Option<f64>,
+    bid_10y_bond_price: Option<f64>,
+    bid_15y_bond_yield: Option<f64>,
+    bid_15y_bond_price: Option<f64>,
+    bid_20y_bond_yield: Option<f64>,
+    bid_20y_bond_price: Option<f64>,
+    bid_30y_bond_yield: Option<f64>,
+    bid_30y_bond_price: Option<f64>,
+    bid_50y_bond_yield: Option<f64>,
+    bid_50y_bond_price: Option<f64>,
+}
+
+impl DailyRow {
+    /// Every benchmark quoted on this day; one MAS left blank is left out.
+    fn benchmarks(&self) -> Vec<Benchmark> {
+        [
+            (1, self.bid_1y_tbill_yield, None),
+            (2, self.bid_2y_bond_yield, self.bid_2y_bond_price),
+            (5, self.bid_5y_bond_yield, self.bid_5y_bond_price),
+            (10, self.bid_10y_bond_yield, self.bid_10y_bond_price),
+            (15, self.bid_15y_bond_yield, self.bid_15y_bond_price),
+            (20, self.bid_20y_bond_yield, self.bid_20y_bond_price),
+            (30, self.bid_30y_bond_yield, self.bid_30y_bond_price),
+            (50, self.bid_50y_bond_yield, self.bid_50y_bond_price),
+        ]
+        .into_iter()
+        .filter_map(|(tenor, y, price)| {
+            Some(Benchmark {
+                tenor,
+                yield_pct: y?,
+                price,
+            })
+        })
+        .collect()
+    }
 }
 
 #[derive(Deserialize)]
@@ -89,20 +127,32 @@ fn run(out: &str) -> Result<(), String> {
             .collect();
 
     // The same window of daily yields the original server used for the projection's band.
-    let mut daily: Vec<DailyYields> =
+    let rows: Vec<DailyRow> =
         fetch::<DailyRow>("pricesandyields_chart", "end_of_period desc", 600)?
             .into_iter()
             .filter(|r| r.product_type == "B")
-            .filter_map(|r| {
-                Some(DailyYields {
-                    date: r.end_of_period,
-                    y1: r.bid_1y_tbill_yield?,
-                    y2: r.bid_2y_bond_yield?,
-                    y5: r.bid_5y_bond_yield?,
-                    y10: r.bid_10y_bond_yield?,
-                })
-            })
             .collect();
+    // The NPV curve: the latest day with the 1 to 10-year yields, and whatever longer ones it has.
+    let benchmarks = rows
+        .iter()
+        .filter(|r| r.bid_10y_bond_yield.is_some())
+        .max_by_key(|r| r.end_of_period)
+        .map(|r| Benchmarks {
+            date: r.end_of_period,
+            points: r.benchmarks(),
+        });
+    let mut daily: Vec<DailyYields> = rows
+        .iter()
+        .filter_map(|r| {
+            Some(DailyYields {
+                date: r.end_of_period,
+                y1: r.bid_1y_tbill_yield?,
+                y2: r.bid_2y_bond_yield?,
+                y5: r.bid_5y_bond_yield?,
+                y10: r.bid_10y_bond_yield?,
+            })
+        })
+        .collect();
     daily.sort_by_key(|d| d.date);
 
     if bills_bonds.len() < 1_000 || ssbs.len() < 100 || ssb_rates.len() < 100 || daily.len() < 100 {
@@ -121,6 +171,7 @@ fn run(out: &str) -> Result<(), String> {
         ssbs,
         ssb_rates,
         daily,
+        benchmarks,
     };
     // Make sure the page will be able to work from it.
     ssb_projection::project(&mas)?;

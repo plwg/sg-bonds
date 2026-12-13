@@ -283,6 +283,7 @@ function ratesCard(s: Summary): HTMLElement {
 		),
 	);
 	const curve = h("span", {}, "the latest SGS yields");
+	const placed = h("span", {});
 	api.npv().then(
 		(r) => {
 			const byKind = new Map<string, { value: number; npv: number }>();
@@ -306,8 +307,18 @@ function ratesCard(s: Summary): HTMLElement {
 						: "",
 				);
 			}
-			const [y1, , , y10] = r.yields;
-			curve.textContent = `SGS yields of ${fmt.date(r.curve_date)} (${fmt.pct(y1)} for 1 year to ${fmt.pct(y10)} for 10 years)`;
+			const first = r.curve[0];
+			const last = r.curve.at(-1);
+			if (first && last) {
+				const yrs = (n: number) => {
+					const v = Number(n.toFixed(1));
+					return `${v} year${v === 1 ? "" : "s"}`;
+				};
+				curve.textContent = `SGS yields of ${fmt.date(r.curve_date)}, from ${fmt.pct(first.yield_pct)} at ${yrs(first.years)} to ${fmt.pct(last.yield_pct)} at ${yrs(last.years)}`;
+				placed.textContent = last.issue_code
+					? ` Each benchmark sits at the years its bond has left: MAS's ${last.tenor}-year benchmark, ${last.issue_code}, has ${yrs(last.years)}.`
+					: "";
+			}
 		},
 		() => {
 			for (const td of npvCells.values()) td.textContent = "—";
@@ -321,7 +332,9 @@ function ratesCard(s: Summary): HTMLElement {
 			[
 				"The coupons and principal still to come, discounted on ",
 				curve,
-				". The yields are built into a curve the way MAS sets SSB rates.",
+				".",
+				placed,
+				" The yields are joined into a curve the way MAS sets SSB rates.",
 			],
 		],
 		[
