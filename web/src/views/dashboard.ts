@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { shareBar, stackedBars } from "../charts";
-import { fmt, h, infoTip, notes, todayIso } from "../dom";
+import { fmt, h, infoTip, notes, onAsync, todayIso } from "../dom";
 import { keyDatesReminder } from "../keyDates";
 import { sampleButton } from "../sample";
 import { makeSortable } from "../sortable";
@@ -419,7 +419,11 @@ export async function dashboardView(root: HTMLElement): Promise<void> {
 					"button",
 					{
 						class: "btn primary",
-						onclick: () => openHoldingForm(null, () => dashboardView(root)),
+						onclick: () =>
+							openHoldingForm(
+								null,
+								onAsync(() => dashboardView(root)),
+							),
 					},
 					"+ Add your first holding",
 				),

@@ -81,7 +81,7 @@ async function render() {
 				{ class: "empty-state" },
 				h("h2", {}, "Couldn't load data"),
 				h("p", { class: "muted" }, (e as Error).message),
-				h("button", { class: "btn", onclick: () => render() }, "Retry"),
+				h("button", { class: "btn", onclick: () => void render() }, "Retry"),
 			),
 		);
 	}
@@ -89,6 +89,7 @@ async function render() {
 		dataNote.textContent = `MAS data fetched ${new Date(masFetchedAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })} · `;
 }
 
-window.addEventListener("hashchange", render);
-window.addEventListener(SAMPLE_EVENT, render);
-render();
+// render shows its own errors on the page, so nothing is left to catch.
+window.addEventListener("hashchange", () => void render());
+window.addEventListener(SAMPLE_EVENT, () => void render());
+void render();

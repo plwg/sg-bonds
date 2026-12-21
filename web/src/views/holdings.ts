@@ -1,5 +1,14 @@
 import { api } from "../api";
-import { addMonthsIso, download, fmt, h, modal, toast, todayIso } from "../dom";
+import {
+	addMonthsIso,
+	download,
+	fmt,
+	h,
+	modal,
+	onAsync,
+	toast,
+	todayIso,
+} from "../dom";
 import { sampleButton } from "../sample";
 import { makeSortable } from "../sortable";
 import {
@@ -20,7 +29,7 @@ const filter: Filter = { kind: "all", showClosed: false };
 
 export async function holdingsView(root: HTMLElement): Promise<void> {
 	const holdings = await api.holdings();
-	const rerender = () => holdingsView(root);
+	const rerender = onAsync(() => holdingsView(root));
 
 	const visible = holdings.filter(
 		(v) =>
@@ -161,7 +170,7 @@ function row(v: HoldingView, rerender: () => void) {
 				"button",
 				{
 					class: "link code",
-					onclick: () => openSchedule(v),
+					onclick: onAsync(() => openSchedule(v)),
 					title: "View cashflow schedule",
 				},
 				v.issue_code,
@@ -254,7 +263,7 @@ function row(v: HoldingView, rerender: () => void) {
 				"button",
 				{
 					class: "btn small danger",
-					onclick: async () => {
+					onclick: onAsync(async () => {
 						if (!confirm(`Delete ${v.issue_code}? This cannot be undone.`))
 							return;
 						try {
@@ -264,7 +273,7 @@ function row(v: HoldingView, rerender: () => void) {
 						} catch (e) {
 							toast((e as Error).message, "error");
 						}
-					},
+					}),
 				},
 				"Delete",
 			),
@@ -650,45 +659,48 @@ export function openHoldingForm(
 	);
 	syncKind();
 
-	form.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		error.textContent = "";
-		const base = {
-			issue_code: code.value,
-			note: note.value,
-			face_value: num(face),
-			issue_date: issue.value,
-			maturity_date: maturity.value,
-			purchase_date: kind === "ssb" ? null : purchase.value || null,
-			funding: funding.value as Funding,
-		};
-		let body: HoldingInput;
-		if (kind === "tbill") {
-			body = { ...base, kind, cutoff_yield: num(cutoff) };
-		} else if (kind === "ssb") {
-			body = { ...base, kind, rates: rates.map(num) };
-		} else {
-			const mp = num(market);
-			body = {
-				...base,
-				kind,
-				coupon_rate: num(coupon),
-				price: num(price),
-				market_price: Number.isFinite(mp) ? mp : null,
+	form.addEventListener(
+		"submit",
+		onAsync(async (e) => {
+			e.preventDefault();
+			error.textContent = "";
+			const base = {
+				issue_code: code.value,
+				note: note.value,
+				face_value: num(face),
+				issue_date: issue.value,
+				maturity_date: maturity.value,
+				purchase_date: kind === "ssb" ? null : purchase.value || null,
+				funding: funding.value as Funding,
 			};
-		}
-		try {
-			if (existing) await api.update(existing.id, body);
-			else await api.create(body);
-			toast(
-				`${existing ? "Updated" : "Added"} ${body.issue_code.toUpperCase()}`,
-			);
-			dlg.close();
-			onSaved();
-		} catch (err) {
-			error.textContent = (err as Error).message;
-		}
-	});
+			let body: HoldingInput;
+			if (kind === "tbill") {
+				body = { ...base, kind, cutoff_yield: num(cutoff) };
+			} else if (kind === "ssb") {
+				body = { ...base, kind, rates: rates.map(num) };
+			} else {
+				const mp = num(market);
+				body = {
+					...base,
+					kind,
+					coupon_rate: num(coupon),
+					price: num(price),
+					market_price: Number.isFinite(mp) ? mp : null,
+				};
+			}
+			try {
+				if (existing) await api.update(existing.id, body);
+				else await api.create(body);
+				toast(
+					`${existing ? "Updated" : "Added"} ${body.issue_code.toUpperCase()}`,
+				);
+				dlg.close();
+				onSaved();
+			} catch (err) {
+				error.textContent = (err as Error).message;
+			}
+		}),
+	);
 
 	const dlg = modal(
 		existing
@@ -900,15 +912,18 @@ function openSell(v: HoldingView, onSaved: () => void): void {
 	price.addEventListener("input", () => void refresh());
 	amount.addEventListener("input", update);
 	date.addEventListener("change", () => void refresh());
-	yieldIn.addEventListener("input", async () => {
-		try {
-			await priceFromYield();
-			await yieldFromPrice();
-		} catch {
-			// ignore until the yield is complete
-		}
-		update();
-	});
+	yieldIn.addEventListener(
+		"input",
+		onAsync(async () => {
+			try {
+				await priceFromYield();
+				await yieldFromPrice();
+			} catch {
+				// ignore until the yield is complete
+			}
+			update();
+		}),
+	);
 
 	// Start from the market price you entered, or the value the app carries it at.
 	const start =
@@ -975,12 +990,12 @@ function openSell(v: HoldingView, onSaved: () => void): void {
 									{
 										type: "button",
 										class: "btn small",
-										onclick: async () => {
+										onclick: onAsync(async () => {
 											await api.undoRedemption(v.id, r.id);
 											toast("Sale removed");
 											dlg.close();
 											onSaved();
-										},
+										}),
 									},
 									"Undo",
 								),
@@ -999,17 +1014,20 @@ function openSell(v: HoldingView, onSaved: () => void): void {
 			h("button", { type: "submit", class: "btn primary" }, "Record sale"),
 		),
 	);
-	form.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		try {
-			await api.redeem(v.id, date.value, num(amount), num(price));
-			toast(`Recorded sale of ${fmt.money0(num(amount))} ${v.issue_code}`);
-			dlg.close();
-			onSaved();
-		} catch (err) {
-			error.textContent = (err as Error).message;
-		}
-	});
+	form.addEventListener(
+		"submit",
+		onAsync(async (e) => {
+			e.preventDefault();
+			try {
+				await api.redeem(v.id, date.value, num(amount), num(price));
+				toast(`Recorded sale of ${fmt.money0(num(amount))} ${v.issue_code}`);
+				dlg.close();
+				onSaved();
+			} catch (err) {
+				error.textContent = (err as Error).message;
+			}
+		}),
+	);
 	const dlg = modal(`Sell ${v.issue_code}`, form);
 	void refresh();
 }
@@ -1086,12 +1104,12 @@ function openRedeem(v: HoldingView, onSaved: () => void): void {
 									{
 										type: "button",
 										class: "btn small",
-										onclick: async () => {
+										onclick: onAsync(async () => {
 											await api.undoRedemption(v.id, r.id);
 											toast("Redemption removed");
 											dlg.close();
 											onSaved();
-										},
+										}),
 									},
 									"Undo",
 								),
@@ -1141,17 +1159,20 @@ function openRedeem(v: HoldingView, onSaved: () => void): void {
 		),
 	);
 	update();
-	form.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		try {
-			await api.redeem(v.id, date.value, num(amount));
-			toast(`Recorded redemption of ${fmt.money0(num(amount))}`);
-			dlg.close();
-			onSaved();
-		} catch (err) {
-			error.textContent = (err as Error).message;
-		}
-	});
+	form.addEventListener(
+		"submit",
+		onAsync(async (e) => {
+			e.preventDefault();
+			try {
+				await api.redeem(v.id, date.value, num(amount));
+				toast(`Recorded redemption of ${fmt.money0(num(amount))}`);
+				dlg.close();
+				onSaved();
+			} catch (err) {
+				error.textContent = (err as Error).message;
+			}
+		}),
+	);
 	const dlg = modal(`Redeem ${v.issue_code}`, form);
 }
 
@@ -1280,34 +1301,37 @@ function backupButtons(rerender: () => void): HTMLElement[] {
 		accept: "application/json",
 		hidden: true,
 	});
-	file.addEventListener("change", async () => {
-		const f = file.files?.[0];
-		file.value = "";
-		if (!f) return;
-		try {
-			const data = JSON.parse(await f.text()) as Holding[];
-			if (!Array.isArray(data))
-				throw new Error("expected a JSON array of holdings");
-			if (
-				!confirm(
-					`Replace your portfolio with ${data.length} holdings from ${f.name}? Current holdings will be removed.`,
+	file.addEventListener(
+		"change",
+		onAsync(async () => {
+			const f = file.files?.[0];
+			file.value = "";
+			if (!f) return;
+			try {
+				const data = JSON.parse(await f.text()) as Holding[];
+				if (!Array.isArray(data))
+					throw new Error("expected a JSON array of holdings");
+				if (
+					!confirm(
+						`Replace your portfolio with ${data.length} holdings from ${f.name}? Current holdings will be removed.`,
+					)
 				)
-			)
-				return;
-			const r = await api.import(data);
-			toast(`Imported ${r.imported} holdings`);
-			rerender();
-		} catch (e) {
-			toast((e as Error).message, "error");
-		}
-	});
+					return;
+				const r = await api.import(data);
+				toast(`Imported ${r.imported} holdings`);
+				rerender();
+			} catch (e) {
+				toast((e as Error).message, "error");
+			}
+		}),
+	);
 	return [
 		h(
 			"button",
 			{
 				class: "btn",
 				title: "Download all holdings as JSON",
-				onclick: async () => {
+				onclick: onAsync(async () => {
 					try {
 						const data = await api.export();
 						download(
@@ -1318,7 +1342,7 @@ function backupButtons(rerender: () => void): HTMLElement[] {
 					} catch (e) {
 						toast((e as Error).message, "error");
 					}
-				},
+				}),
 			},
 			"Export",
 		),

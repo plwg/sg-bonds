@@ -60,21 +60,18 @@
 	   max). Text up to 16px stays fixed. */
 	--cds-font-size-title: clamp(
 		1.3125rem,
-		1.204rem +
-		0.5435vw,
+		1.204rem + 0.5435vw,
 		1.625rem
 	); /* 21px to 26px */
 	--text-display: clamp(
 		2.5rem,
-		2.117rem +
-		1.913vw,
+		2.117rem + 1.913vw,
 		3.6rem
 	); /* the hero figure */
 	--text-display-mid: clamp(2rem, 1.791rem + 1.043vw, 2.6rem);
 	--text-stat: clamp(
 		1.5rem,
-		1.361rem +
-		0.6957vw,
+		1.361rem + 0.6957vw,
 		1.9rem
 	); /* gauge and tile figures */
 	--text-stat-sm: clamp(1.2rem, 1.13rem + 0.3478vw, 1.4rem);
@@ -89,26 +86,22 @@
 	--cds-pad-md: 12px;
 	--cds-pad-lg: clamp(
 		0.875rem,
-		0.788rem +
-		0.4348vw,
+		0.788rem + 0.4348vw,
 		1.125rem
 	); /* 14px to 18px */
 	--space-page-start: clamp(
 		1rem,
-		0.8261rem +
-		0.8696vw,
+		0.8261rem + 0.8696vw,
 		1.5rem
 	); /* 16px to 24px above the page */
 	--space-page-end: clamp(
 		2rem,
-		1.652rem +
-		1.739vw,
+		1.652rem + 1.739vw,
 		3rem
 	); /* 32px to 48px below it */
 	--space-app-gap: clamp(
 		1.5rem,
-		1.152rem +
-		1.739vw,
+		1.152rem + 1.739vw,
 		2.5rem
 	); /* sidebar to content, 24px to 40px */
 	--cds-radius: 8px;

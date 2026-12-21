@@ -30,8 +30,7 @@
 	--radius: var(--cds-radius);
 	--page-end: clamp(
 		2.5rem,
-		1.978rem +
-		2.609vw,
+		1.978rem + 2.609vw,
 		4rem
 	); /* 40px to 64px below the page (fluid, see tokens.css) */
 	--shadow: none;
@@ -1154,7 +1153,7 @@ legend {
 }
 
 [hidden] {
-	/* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must win over component display rules */
+	/* !important: the hidden attribute must win over component display rules */
 	display: none !important;
 }
 

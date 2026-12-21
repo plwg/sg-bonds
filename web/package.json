@@ -4,12 +4,9 @@
 	"type": "module",
 	"scripts": {
 		"build": "bun scripts/build.ts",
-		"serve": "bun scripts/build.ts --serve",
-		"check": "biome check . && tsc --noEmit"
+		"serve": "bun scripts/build.ts --serve"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.8",
-		"@types/bun": "latest",
-		"typescript": "^7.0.2"
+		"@types/bun": "latest"
 	}
 }

@@ -36,7 +36,7 @@ Checks:
 
 ```sh
 cargo fmt && cargo clippy --all-targets -- -D warnings && cargo test
-cd web && bun run check
+cd web && bun fmt --check && bun lint && bun check   # settings in web/bunfig.toml
 ```
 
 ## Disclaimer

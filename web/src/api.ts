@@ -118,7 +118,9 @@ export const sample = {
 	exit: () => {
 		try {
 			sessionStorage.removeItem(SAMPLE_KEY);
-		} catch {}
+		} catch {
+			// storage blocked: there was no sample to drop
+		}
 		window.dispatchEvent(new Event(SAMPLE_EVENT));
 	},
 };

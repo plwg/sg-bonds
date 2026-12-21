@@ -1,5 +1,5 @@
 import { api } from "../api";
-import { addMonthsIso, download, fmt, h, todayIso } from "../dom";
+import { addMonthsIso, download, fmt, h, onAsync, todayIso } from "../dom";
 import { makeSortable } from "../sortable";
 import { FUNDING_LABEL, KIND_LABEL, KINDS, type Kind } from "../types";
 
@@ -14,7 +14,7 @@ export async function cashflowsView(root: HTMLElement): Promise<void> {
 	const flows = all.filter(
 		(f) => state.kind === "all" || f.kind === state.kind,
 	);
-	const rerender = () => cashflowsView(root);
+	const rerender = onAsync(() => cashflowsView(root));
 
 	const from = h("input", {
 		type: "date",

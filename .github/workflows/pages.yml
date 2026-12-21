@@ -51,7 +51,9 @@ jobs:
         working-directory: web
         run: |
           bun install --frozen-lockfile
-          bun run check
+          bun fmt --check
+          bun lint
+          bun check
           bun run build
 
       - uses: actions/configure-pages@v5

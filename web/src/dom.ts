@@ -93,6 +93,15 @@ export function toast(message: string, kind: "ok" | "error" = "ok"): void {
 	toastTimer = setTimeout(() => el?.classList.remove("show"), 3500);
 }
 
+/** An event handler from an async function: errors it throws show as an error toast. */
+export function onAsync<A extends unknown[]>(
+	fn: (...args: A) => Promise<unknown>,
+): (...args: A) => void {
+	return (...args) => {
+		fn(...args).catch((e: unknown) => toast((e as Error).message, "error"));
+	};
+}
+
 export function download(filename: string, content: string, type: string) {
 	const url = URL.createObjectURL(new Blob([content], { type }));
 	const a = h("a", { href: url, download: filename });
@@ -176,10 +185,7 @@ export function infoTip(label: string, content: HTMLElement): HTMLElement {
  * left out. */
 export function notes(
 	items: (
-		| [string, string | Node | (string | Node)[]]
-		| false
-		| null
-		| undefined
+		[string, string | Node | (string | Node)[]] | false | null | undefined
 	)[],
 ): HTMLElement {
 	return h(

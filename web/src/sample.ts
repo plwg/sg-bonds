@@ -2,7 +2,7 @@
 // page while it shows). The sample lives apart from the visitor's own holdings: see api.ts.
 
 import { SAMPLE_EVENT, sample } from "./api";
-import { h, toast } from "./dom";
+import { h, onAsync } from "./dom";
 
 /** "Look around with a sample portfolio", for a page with no holdings. */
 export function sampleButton(): HTMLElement {
@@ -10,8 +10,7 @@ export function sampleButton(): HTMLElement {
 		"button",
 		{
 			class: "btn",
-			onclick: () =>
-				sample.start().catch((e) => toast((e as Error).message, "error")),
+			onclick: onAsync(() => sample.start()),
 		},
 		"See a sample portfolio",
 	);

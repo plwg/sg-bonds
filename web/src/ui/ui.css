@@ -298,9 +298,7 @@ html:has(dialog:modal) {
 	grid-template-columns:
 		[full-width-start] minmax(var(--app-gutter-start), 1fr)
 		[content-start] min(
-			100% -
-			var(--app-gutter-start) -
-			var(--app-gutter-end),
+			100% - var(--app-gutter-start) - var(--app-gutter-end),
 			var(--app-width)
 		)
 		[content-end] minmax(var(--app-gutter-end), 1fr) [full-width-end];
@@ -508,12 +506,11 @@ html:has(dialog:modal) {
 		grid-template-columns:
 			[full-width-start] minmax(var(--app-gutter-start), 1fr)
 			[content-start side-start main-start] min(
-				100% -
-				var(--app-gutter-start) -
-				var(--app-gutter-end),
+				100% - var(--app-gutter-start) - var(--app-gutter-end),
 				var(--app-width)
 			)
-			[content-end side-end main-end] minmax(var(--app-gutter-end), 1fr) [full-width-end];
+			[content-end side-end main-end] minmax(var(--app-gutter-end), 1fr)
+			[full-width-end];
 	}
 	.app-side {
 		position: static;
