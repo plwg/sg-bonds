@@ -200,7 +200,7 @@ pub fn macaulay(flows: &[(f64, f64)], yld: f64) -> Option<f64> {
         pv += p;
         tpv += t * p;
     }
-    (pv > 0.0).then(|| tpv / pv)
+    (pv > 0.0).then_some(tpv / pv)
 }
 
 // ---------------------------------------------------------- Savings Bonds
