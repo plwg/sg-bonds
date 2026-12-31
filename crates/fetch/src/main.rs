@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::process::ExitCode;
+use std::time::Duration;
 
 use jiff::civil::Date;
 use serde::Deserialize;
@@ -16,6 +17,13 @@ use sgbonds_core::mas_data::{
 use sgbonds_core::ssb_projection;
 
 const MAS_BASE: &str = "https://eservices.mas.gov.sg/statistics/api/v1/bondsandbills/m";
+
+/// How long to wait before each new try of a request that failed in a way that may pass.
+const RETRY_WAITS: [Duration; 3] = [
+    Duration::from_secs(2),
+    Duration::from_secs(5),
+    Duration::from_secs(15),
+];
 
 #[derive(Deserialize)]
 struct Envelope<T> {
@@ -80,19 +88,58 @@ struct SsbInterestRow {
     fields: BTreeMap<String, serde_json::Value>,
 }
 
+/// Whether a failed request is worth trying again: the connection broke or the server had a
+/// fault, rather than MAS refusing the request or sending something unexpected.
+fn is_transient(e: &ureq::Error) -> bool {
+    use ureq::Error;
+    match e {
+        Error::StatusCode(code) => *code >= 500,
+        // The connection broke partway through the body.
+        Error::Json(e) => e.is_io(),
+        Error::Io(_)
+        | Error::Timeout(_)
+        | Error::HostNotFound
+        | Error::ConnectionFailed
+        | Error::Protocol(_) => true,
+        _ => false,
+    }
+}
+
+/// Call `attempt` until it succeeds, fails for good, or `waits` runs out.
+fn with_retry<T>(
+    what: &str,
+    waits: &[Duration],
+    mut attempt: impl FnMut() -> Result<T, ureq::Error>,
+) -> Result<T, String> {
+    let mut waits = waits.iter();
+    loop {
+        let e = match attempt() {
+            Ok(v) => return Ok(v),
+            Err(e) => e,
+        };
+        match waits.next() {
+            Some(wait) if is_transient(&e) => {
+                eprintln!("{what}: {e}; trying again in {}s", wait.as_secs());
+                std::thread::sleep(*wait);
+            }
+            _ => return Err(format!("{what}: {e}")),
+        }
+    }
+}
+
 fn fetch<T: DeserializeOwned>(endpoint: &str, sort: &str, rows: u32) -> Result<Vec<T>, String> {
     let url = format!("{MAS_BASE}/{endpoint}");
-    let env: Envelope<T> = ureq::get(&url)
-        .header("user-agent", "sg-bonds-site")
-        .query("rows", rows.to_string())
-        .query("sort", sort)
-        .call()
-        .map_err(|e| format!("MAS {endpoint}: {e}"))?
-        .body_mut()
-        .with_config()
-        .limit(64 * 1024 * 1024)
-        .read_json()
-        .map_err(|e| format!("MAS {endpoint}: unexpected response ({e})"))?;
+    let env: Envelope<T> = with_retry(&format!("MAS {endpoint}"), &RETRY_WAITS, || {
+        ureq::get(&url)
+            .header("user-agent", "sg-bonds-site")
+            .query("rows", rows.to_string())
+            .query("sort", sort)
+            .call()?
+            .body_mut()
+            .with_config()
+            .limit(64 * 1024 * 1024)
+            .read_json()
+    })?;
     Ok(env.result.records)
 }
 
@@ -208,5 +255,50 @@ fn main() -> ExitCode {
             eprintln!("error: {e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Run `with_retry` with two retries against these outcomes; return its result and the
+    /// number of tries it made.
+    fn tries(outcomes: Vec<Result<u32, ureq::Error>>) -> (Result<u32, String>, usize) {
+        let mut outcomes = outcomes.into_iter();
+        let mut n = 0;
+        let result = with_retry("test", &[Duration::ZERO; 2], || {
+            n += 1;
+            outcomes.next().expect("more tries than expected")
+        });
+        (result, n)
+    }
+
+    fn broken() -> ureq::Error {
+        ureq::Error::Io(std::io::Error::other("received fatal alert: InternalError"))
+    }
+
+    #[test]
+    fn retries_broken_connections_and_server_errors() {
+        let (result, n) = tries(vec![
+            Err(broken()),
+            Err(ureq::Error::StatusCode(503)),
+            Ok(7),
+        ]);
+        assert_eq!((result, n), (Ok(7), 3));
+    }
+
+    #[test]
+    fn gives_up_when_the_waits_run_out() {
+        let (result, n) = tries(vec![Err(broken()), Err(broken()), Err(broken())]);
+        assert!(result.unwrap_err().contains("InternalError"));
+        assert_eq!(n, 3);
+    }
+
+    #[test]
+    fn does_not_retry_refusals_or_unexpected_data() {
+        assert_eq!(tries(vec![Err(ureq::Error::StatusCode(404))]).1, 1);
+        let bad_json = serde_json::from_str::<u32>("<html>").unwrap_err();
+        assert_eq!(tries(vec![Err(ureq::Error::Json(bad_json))]).1, 1);
     }
 }

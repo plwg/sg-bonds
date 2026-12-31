@@ -19,7 +19,7 @@ Export and Import on the Holdings tab to back them up or move them.
 | `.github/workflows/pages.yml` | Every push and every three hours: test, fetch MAS data, build, deploy to GitHub Pages |
 
 MAS's API can't be called from a browser on another site, so the data is fetched at build time.
-If MAS is down the fetch fails, nothing is deployed and the last good site stays up.
+A dropped connection or server error is retried for about 20 seconds; if MAS is still down the fetch fails, nothing is deployed and the last good site stays up.
 
 ## Develop
 
